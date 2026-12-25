@@ -661,7 +661,7 @@
         </div>
         <div class="kpi-val-row">
           <span class="kpi-val" id="kpi-kwh">128.4 kWh</span>
-          <span class="kpi-sub" id="kpi-kwh-max">/ 232.6 kWh</span>
+          <span class="kpi-sub" id="kpi-kwh-max">/ 279.1 kWh</span>
         </div>
       </div>
 
@@ -1118,9 +1118,9 @@
     (function () {
       const STORAGE_KEY = "homey_heating_dashboard_v2";
       const TANK_LITERS = 4000;
-      const T_MIN = 35;
+      const T_MIN = 25;
       const T_MAX = 85;
-      const MAX_KWH = TANK_LITERS * 0.001163 * (T_MAX - T_MIN); // ~232.6 kWh
+      const MAX_KWH = TANK_LITERS * 0.001163 * (T_MAX - T_MIN); // ~279.1 kWh
 
       const MAPPING_KEYS = [
         "tankTop", "tankMid", "tankLow", "boilerNetKw",
