@@ -2,18 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Homey Pro — Heating System Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1220;
-      --panel: #111c32;
-      --panel-2: #0f192d;
+      --bg: #070d19;
+      --panel: #0f172a;
+      --panel-2: #111c33;
       --border: #1e2d4a;
-      --text: #e2e8f0;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --ok: #22c55e;
       --warn: #f59e0b;
@@ -22,353 +19,309 @@
       --hot: #ef4444;
       --cold: #38bdf8;
       --dhw: #f59e0b;
-      --hrv: #10b981;
+      --vent: #10b981;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      background: var(--bg);
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #101b33 0%, var(--bg) 55%);
       color: var(--text);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding: 12px;
+      overflow-x: hidden;
     }
 
-    .app {
-      width: 100%;
-      height: 100%;
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      gap: 10px;
-      padding: 10px 12px;
+    .dashboard {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    /* 1. Top KPI Bar */
+    /* TOP KPI BAR */
     .topbar {
       display: grid;
-      grid-template-columns: 1.5fr 1.15fr 0.9fr 0.95fr 0.95fr auto auto;
-      gap: 8px;
+      grid-template-columns: 1.25fr 1.15fr 1fr 1fr 1fr auto auto;
+      gap: 10px;
       align-items: stretch;
     }
 
+    @media (max-width: 980px) {
+      .topbar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     .kpi-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-width: 0;
-    }
-
-    .kpi-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 2px;
-    }
-
-    .kpi-label {
-      font-size: clamp(9px, 0.78vw, 11px);
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .soc-pill {
-      font-size: clamp(9px, 0.78vw, 11px);
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      white-space: nowrap;
-    }
-
-    .kpi-val-row {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    .kpi-val {
-      font-size: clamp(16px, 1.85vw, 24px);
-      font-weight: 800;
-      line-height: 1.1;
-      color: #ffffff;
-    }
-
-    .kpi-sub {
-      font-size: clamp(9px, 0.8vw, 11px);
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: clamp(10px, 0.85vw, 12px);
-      font-weight: 700;
-      border: 1px solid transparent;
-      width: fit-content;
-      margin-top: 2px;
-    }
-
-    .status-badge .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .badge-live { background: rgba(34, 197, 94, 0.14); color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
-    .badge-live .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-
-    .badge-partial { background: rgba(245, 158, 11, 0.14); color: #fde68a; border-color: rgba(245, 158, 11, 0.45); }
-    .badge-partial .dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
-
-    .badge-error { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
-    .badge-error .dot { background: var(--err); box-shadow: 0 0 8px var(--err); }
-
-    .badge-simulate { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
-    .badge-simulate .dot { background: var(--sim); box-shadow: 0 0 8px var(--sim); }
-
-    .top-btn {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: var(--text);
-      padding: 8px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      font-size: clamp(10px, 0.8vw, 11px);
-      font-weight: 700;
-      transition: border-color 0.15s ease, background 0.15s ease;
-      min-width: 68px;
-    }
-
-    .top-btn:hover {
-      border-color: #3b82f6;
-      background: #172542;
-    }
-
-    .top-btn svg {
-      width: 18px;
-      height: 18px;
-      stroke: #cbd5e1;
-      fill: none;
-      stroke-width: 1.9;
-    }
-
-    /* 2. Center Schematic Panel */
-    .schematic-card {
-      background: var(--panel);
+      background: linear-gradient(180deg, rgba(22, 34, 60, 0.92), rgba(12, 20, 38, 0.96));
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 14px;
       display: flex;
       flex-direction: column;
-      min-height: 0;
-      position: relative;
+      justify-content: center;
+      min-width: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
-    .schematic-head {
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
       margin-bottom: 4px;
-      flex-shrink: 0;
+    }
+
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-val {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .soc-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+      border: 1px solid transparent;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .badge.live { color: #86efac; background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.4); }
+    .badge.partial { color: #fde68a; background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); }
+    .badge.error { color: #fca5a5; background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); }
+    .badge.simulated { color: #7dd3fc; background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); }
+
+    .icon-btn {
+      background: linear-gradient(180deg, #16223c, #0f172a);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      min-width: 72px;
+    }
+
+    .icon-btn:hover { border-color: #38bdf8; background: #172645; }
+    .icon-btn.active { border-color: #38bdf8; color: #7dd3fc; }
+
+    /* MAIN SCHEMATIC CARD */
+    .schematic-card {
+      background: linear-gradient(180deg, rgba(13, 21, 38, 0.96), rgba(9, 15, 28, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+
+    .schematic-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
     }
 
     .schematic-title {
-      font-size: clamp(11px, 0.95vw, 13px);
+      font-size: 12px;
+      color: var(--muted);
       font-weight: 600;
-      color: #cbd5e1;
     }
 
     .legend {
       display: flex;
       align-items: center;
       gap: 14px;
-      font-size: clamp(9px, 0.78vw, 11px);
-      color: var(--muted);
       flex-wrap: wrap;
+      font-size: 11px;
+      color: #cbd5e1;
     }
 
     .legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
-    .legend-line {
+    .legend-bar {
       width: 14px;
       height: 3px;
       border-radius: 2px;
     }
 
-    .schematic-wrap {
-      flex: 1;
-      min-height: 0;
+    .svg-wrap {
       width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
+      overflow: hidden;
     }
 
-    .schematic-wrap svg {
+    svg#schematic {
       width: 100%;
-      height: 100%;
-      max-height: 100%;
+      height: auto;
       display: block;
     }
 
     .flow-arrow {
+      fill: none;
       stroke-dasharray: 8 10;
-      animation: flowDash 1.4s linear infinite;
-      opacity: 0;
+      stroke-linecap: round;
     }
 
-    .flow-arrow.active { opacity: 0.9; }
-    .flow-arrow.active-slow { opacity: 0.65; animation-duration: 2.2s; }
+    .flow-arrow.active-fast { animation: dash 0.9s linear infinite; }
+    .flow-arrow.active-slow { animation: dash 2.2s linear infinite; }
+    .flow-arrow.stopped { stroke-dasharray: none; opacity: 0.25; }
 
-    @keyframes flowDash {
-      from { stroke-dashoffset: 36; }
-      to { stroke-dashoffset: 0; }
+    @keyframes dash {
+      to { stroke-dashoffset: -36; }
     }
 
-    .hover-target {
-      cursor: pointer;
-    }
+    .comp-node { cursor: pointer; }
+    .comp-node:hover { filter: brightness(1.08); }
 
-    /* Tooltip */
-    .tooltip {
+    /* TOOLTIP */
+    #tooltip {
       position: fixed;
-      z-index: 60;
+      z-index: 50;
       pointer-events: none;
+      opacity: 0;
       background: rgba(15, 23, 42, 0.97);
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 10px 12px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-      max-width: 260px;
-      display: none;
-      font-size: 11px;
-      line-height: 1.45;
-      color: #e2e8f0;
+      font-size: 12px;
+      line-height: 1.5;
+      min-width: 210px;
+      max-width: 290px;
+      transition: opacity 0.12s ease;
     }
 
-    .tooltip-title {
-      font-weight: 700;
-      color: #f8fafc;
-      margin-bottom: 2px;
-    }
+    #tooltip.show { opacity: 1; }
+    #tooltip .tt-title { font-weight: 800; color: #f8fafc; margin-bottom: 2px; }
+    #tooltip .tt-source { font-size: 10px; color: #7dd3fc; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
 
-    .tooltip-source {
-      font-size: 10px;
-      color: #94a3b8;
-      margin-bottom: 4px;
-    }
-
-    /* 3. Bottom Sensor Strip */
+    /* BOTTOM STRIP */
     .bottom-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr 0.65fr;
+      grid-template-columns: 1.9fr 1fr 0.72fr;
       gap: 10px;
     }
 
-    .strip-group {
-      background: var(--panel);
+    @media (max-width: 960px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .strip-card {
+      background: linear-gradient(180deg, rgba(16, 26, 48, 0.94), rgba(11, 18, 34, 0.98));
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
-      min-width: 0;
+      border-radius: 14px;
+      padding: 10px 12px;
     }
 
     .strip-head {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 6px;
-      gap: 6px;
-    }
-
-    .strip-title {
-      font-size: clamp(9px, 0.78vw, 11px);
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 10px;
       font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #cbd5e1;
-      white-space: nowrap;
-    }
-
-    .strip-sub {
-      font-size: clamp(8.5px, 0.72vw, 10px);
       color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .zone-row-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
+    .zone-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .zone-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .zone-row-1 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+    @media (max-width: 640px) {
+      .zone-row-4 { grid-template-columns: repeat(2, 1fr); }
     }
 
-    .zone-row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .zone-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
+    .zone-tile {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.65);
       border-radius: 10px;
-      padding: 7px 9px;
+      padding: 8px 10px;
       min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
     }
 
     .zone-name {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: clamp(9px, 0.76vw, 11px);
+      gap: 6px;
+      font-size: 11px;
       color: #cbd5e1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+
+    .zone-temp {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .zone-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .sensor-dot {
@@ -376,43 +329,28 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--warn);
       flex-shrink: 0;
+      background: var(--warn);
     }
 
     .sensor-dot.ok { background: var(--ok); }
     .sensor-dot.warn { background: var(--warn); }
     .sensor-dot.err { background: var(--err); }
 
-    .zone-val {
-      font-size: clamp(14px, 1.35vw, 19px);
-      font-weight: 800;
-      color: #ffffff;
-      white-space: nowrap;
-    }
-
-    .zone-note {
-      font-size: clamp(8.5px, 0.7vw, 10px);
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* 4. Simulate Drawer */
+    /* SIMULATE DRAWER */
     .sim-drawer {
       position: fixed;
-      top: 72px;
+      top: 12px;
       right: 12px;
-      width: 300px;
-      max-height: calc(100vh - 96px);
+      width: min(320px, 92vw);
+      max-height: calc(100vh - 24px);
       overflow-y: auto;
-      background: rgba(15, 25, 45, 0.98);
+      background: rgba(12, 20, 38, 0.98);
       border: 1px solid #334155;
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
       z-index: 40;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
       display: none;
     }
 
@@ -422,37 +360,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .drawer-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #f8fafc;
+    .drawer-head h3 {
+      font-size: 14px;
+      font-weight: 800;
     }
-
-    .close-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      border-radius: 8px;
-      padding: 3px 9px;
-      cursor: pointer;
-      font-size: 12px;
-    }
-
-    .close-btn:hover { background: #1e293b; }
 
     .ctrl-slider {
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .ctrl-slider-head {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 12px;
       color: #cbd5e1;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .ctrl-slider input[type="range"] {
@@ -461,17 +386,17 @@
       cursor: pointer;
     }
 
-    .ctrl-slider input[type="range"].hot-thumb {
-      accent-color: #ef4444;
+    .ctrl-slider input.hot-thumb[type="range"] {
+      accent-color: #f97316;
     }
 
-    /* 5. API Settings & Mapping Modal */
+    /* API SETTINGS MODAL — NON-COLLAPSING BLOCK LAYOUT */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(3, 7, 18, 0.8);
       backdrop-filter: blur(4px);
-      z-index: 50;
+      z-index: 100;
       display: none;
       align-items: center;
       justify-content: center;
@@ -481,577 +406,647 @@
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      width: min(920px, 100%);
-      max-height: 92vh;
-      overflow-y: auto;
-      background: #0f192d;
+      background: #0d1629;
       border: 1px solid #334155;
       border-radius: 16px;
+      width: min(1080px, 95vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      display: block;
       padding: 18px 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
     }
 
     .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
       padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .modal-title {
+    .modal-head h2 {
       font-size: 16px;
       font-weight: 800;
-      color: #f8fafc;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .close-btn:hover { background: #1e293b; color: #fff; }
+
+    .cfg-section {
+      margin-bottom: 14px;
     }
 
     .cfg-section-title {
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #94a3b8;
+      letter-spacing: 0.06em;
+      color: #7dd3fc;
       margin-bottom: 8px;
     }
 
     .cfg-grid-2 {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
     .cfg-grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
 
     .cfg-grid-4 {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 9px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
     }
 
-    .cfg-field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
+    @media (max-width: 820px) {
+      .cfg-grid-3, .cfg-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 540px) {
+      .cfg-grid-2, .cfg-grid-3, .cfg-grid-4 { grid-template-columns: 1fr; }
     }
 
     .cfg-field label {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: 11px;
+      gap: 6px;
+      font-size: 11.5px;
       font-weight: 600;
       color: #cbd5e1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin-bottom: 4px;
     }
 
-    .cfg-field input, .cfg-field select {
+    .cfg-field input,
+    .cfg-field select {
       width: 100%;
-      background: #0b1220;
+      background: #080f1d;
       border: 1px solid #334155;
       border-radius: 8px;
       color: #f8fafc;
-      padding: 7px 9px;
-      font-size: 12px;
+      padding: 8px 10px;
+      font-size: 12.5px;
       outline: none;
     }
 
-    .cfg-field input:focus, .cfg-field select:focus {
+    .cfg-field input:focus,
+    .cfg-field select:focus {
       border-color: #38bdf8;
     }
 
-    .modal-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      border-top: 1px solid var(--border);
+    /* DISCOVERED DEVICES LIST — IMPOSSIBLE TO COLLAPSE */
+    .discovered-section {
+      display: block;
+      margin-top: 14px;
       padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
 
-    .btn {
-      border-radius: 9px;
-      padding: 8px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid transparent;
+    .id-filter-input {
+      width: 100%;
+      background: #080f1d;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #f8fafc;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
     }
 
-    .btn-primary {
-      background: #2563eb;
-      color: #ffffff;
-    }
-
-    .btn-primary:hover { background: #1d4ed8; }
-
-    .btn-secondary {
-      background: #1e293b;
-      color: #e2e8f0;
-      border-color: #334155;
-    }
-
-    .btn-secondary:hover { background: #334155; }
-
-    .test-status {
-      font-size: 12px;
-      font-weight: 600;
-      min-height: 18px;
-    }
+    .id-filter-input:focus { border-color: #38bdf8; }
 
     .id-list {
-      background: #0b1220;
-      border: 1px solid #1e2d4a;
-      border-radius: 10px;
-      max-height: 190px;
+      display: block;
+      flex-shrink: 0 !important;
+      height: 260px;
+      min-height: 220px;
+      max-height: 450px;
       overflow-y: auto;
-      padding: 8px;
-      display: none;
+      resize: vertical;
+      margin-top: 10px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #0f172a;
+      padding: 6px;
     }
 
-    .id-list.open { display: block; }
+    .id-empty {
+      padding: 18px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
 
     .id-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 5px 8px;
+      gap: 14px;
+      padding: 9px 11px;
       border-radius: 7px;
-      font-size: 11px;
+      font-size: 12.5px;
       cursor: pointer;
       border-bottom: 1px solid rgba(30, 45, 74, 0.55);
+      transition: background 0.12s ease;
     }
 
-    .id-item:hover { background: #172542; }
+    .id-item:nth-child(even) { background: rgba(255, 255, 255, 0.025); }
+    .id-item:hover { background: #1e293b; }
+
+    .id-item-left {
+      color: #e2e8f0;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .id-item-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
 
     .id-item code {
       color: #7dd3fc;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 5px;
     }
 
-    .id-item span {
-      color: #cbd5e1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .copied-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .test-status {
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 18px;
     }
 
     .txt-ok { color: #86efac; }
     .txt-warn { color: #fde68a; }
     .txt-err { color: #fca5a5; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+
+    .btn-secondary:hover { background: #29384f; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- ==================== 1. TOP KPI BAR ==================== -->
+  <div class="dashboard">
+    <!-- TOP KPI BAR -->
     <header class="topbar">
       <div class="kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Accumulator Energy</span>
-          <span class="soc-pill" id="kpi-soc">SoC: ??</span>
+        <div class="kpi-label">
+          <span>Accumulator Energy</span>
+          <span class="soc-pill" id="kpi-soc">55% SoC</span>
         </div>
         <div class="kpi-val-row">
-          <span class="kpi-val" id="kpi-kwh">??</span>
-          <span class="kpi-sub">/ 232.6 kWh</span>
+          <span class="kpi-val" id="kpi-kwh">128.4 kWh</span>
+          <span class="kpi-sub" id="kpi-kwh-max">/ 232.6 kWh</span>
         </div>
       </div>
 
       <div class="kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Net Power Rate</span>
-        </div>
+        <div class="kpi-label"><span>Net Power Rate</span></div>
         <div class="kpi-val-row">
-          <span class="kpi-val" id="kpi-kw">??</span>
-          <span class="kpi-sub" id="kpi-kw-sub">—</span>
+          <span class="kpi-val" id="kpi-kw" style="color:#fb923c;">+24.5 kW</span>
+          <span class="kpi-sub" id="kpi-kw-mode">Charging</span>
         </div>
       </div>
 
       <div class="kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Outdoor Temp</span>
-        </div>
+        <div class="kpi-label"><span>Outdoor Temp</span></div>
         <div class="kpi-val-row">
-          <span class="kpi-val" id="kpi-out">??</span>
-          <span class="kpi-sub">North wall</span>
+          <span class="kpi-val" id="kpi-outdoor" style="color:#38bdf8;">2.0 °C</span>
+          <span class="kpi-sub" id="kpi-outdoor-sub">North wall</span>
         </div>
       </div>
 
       <div class="kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Avg Indoor</span>
-        </div>
+        <div class="kpi-label"><span>Avg Indoor</span></div>
         <div class="kpi-val-row">
-          <span class="kpi-val" id="kpi-in-avg">??</span>
-          <span class="kpi-sub" id="kpi-in-sub">0/4 zones</span>
+          <span class="kpi-val" id="kpi-indoor">21.7 °C</span>
+          <span class="kpi-sub" id="kpi-indoor-sub">4/4 zones</span>
         </div>
       </div>
 
       <div class="kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Data Source</span>
-        </div>
-        <div id="conn-badge" class="status-badge badge-simulate">
-          <span class="dot"></span>
+        <div class="kpi-label"><span>Data Source</span></div>
+        <div class="badge simulated" id="conn-badge">
+          <span class="badge-dot"></span>
           <span id="conn-text">Simulate</span>
         </div>
       </div>
 
-      <button class="top-btn" id="btn-api" title="API Settings &amp; Sensor Mappings">
-        <svg viewBox="0 0 24 24">
+      <button class="icon-btn" id="btn-open-api" title="API Settings &amp; Sensor Mapping">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
         <span>API</span>
       </button>
 
-      <button class="top-btn" id="btn-sim" title="Toggle Offline Simulate Drawer">
-        <svg viewBox="0 0 24 24">
-          <line x1="4" y1="6" x2="20" y2="6"></line>
-          <circle cx="9" cy="6" r="2"></circle>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <circle cx="15" cy="12" r="2"></circle>
-          <line x1="4" y1="18" x2="20" y2="18"></line>
-          <circle cx="11" cy="18" r="2"></circle>
+      <button class="icon-btn" id="btn-toggle-sim" title="Toggle Simulate Sliders">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
         </svg>
         <span>Simulate</span>
       </button>
     </header>
 
-    <!-- ==================== 2. SCHEMATIC ==================== -->
+    <!-- MAIN SCHEMATIC -->
     <main class="schematic-card">
-      <div class="schematic-head">
-        <span class="schematic-title">Principle Hydronic &amp; Ventilation Schematic — Hover or tap any component for sensor details</span>
+      <div class="schematic-header">
+        <div class="schematic-title">Principle Hydronic &amp; Ventilation Schematic — Hover or tap any component for sensor details</div>
         <div class="legend">
-          <span class="legend-item"><span class="legend-line" style="background:#ef4444"></span>Charging / Hot</span>
-          <span class="legend-item"><span class="legend-line" style="background:#38bdf8"></span>Return / Cold</span>
-          <span class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>DHW Preheat</span>
-          <span class="legend-item"><span class="legend-line" style="background:#10b981"></span>Heat Recovery</span>
+          <span class="legend-item"><span class="legend-bar" style="background:#ef4444;"></span>Charging / Hot</span>
+          <span class="legend-item"><span class="legend-bar" style="background:#38bdf8;"></span>Return / Cold</span>
+          <span class="legend-item"><span class="legend-bar" style="background:#f59e0b;"></span>DHW Preheat</span>
+          <span class="legend-item"><span class="legend-bar" style="background:#10b981;"></span>Heat Recovery</span>
         </div>
       </div>
 
-      <div class="schematic-wrap">
-        <svg viewBox="0 0 1200 410" preserveAspectRatio="xMidYMid meet" aria-label="Hydronic and Ventilation Schematic">
+      <div class="svg-wrap">
+        <svg id="schematic" viewBox="0 0 1160 400" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="tankGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop id="grad-stop-top" offset="10%" stop-color="#ef4444" />
-              <stop id="grad-stop-mid" offset="33%" stop-color="#f97316" />
-              <stop id="grad-stop-low" offset="85%" stop-color="#22c55e" />
+            <linearGradient id="tankGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop id="grad-stop-top" offset="0%" stop-color="#ef4444" />
+              <stop id="grad-stop-mid" offset="48%" stop-color="#f97316" />
+              <stop id="grad-stop-low" offset="100%" stop-color="#10b981" />
             </linearGradient>
-            <linearGradient id="tankGradGray" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#334155" />
-              <stop offset="50%" stop-color="#1e293b" />
+            <linearGradient id="boilerGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e293b" />
               <stop offset="100%" stop-color="#0f172a" />
             </linearGradient>
+            <clipPath id="tankClip">
+              <rect x="440" y="54" width="176" height="278" rx="28" />
+            </clipPath>
           </defs>
 
           <!-- ==================== PIPES ==================== -->
-          <!-- Boiler to Laddomat to Tank -->
-          <path d="M 192 122 L 420 122" stroke="#ef4444" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.88" />
-          <path id="flow-charge-hot" class="flow-arrow" d="M 192 122 L 420 122" stroke="#fef08a" stroke-width="2.5" />
+          <!-- Boiler hot supply to PS2F top -->
+          <path d="M 228 118 L 440 118" stroke="#ef4444" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.85" />
+          <path id="flow-charge" class="flow-arrow active-fast" d="M 228 118 L 440 118" stroke="#fde047" stroke-width="2.5" />
 
-          <path d="M 420 318 L 285 318 L 285 268 L 192 268" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.85" />
-          <path id="flow-charge-cold" class="flow-arrow" d="M 420 318 L 285 318 L 285 268 L 192 268" stroke="#e0f2fe" stroke-width="2.2" />
+          <!-- PS2F bottom return to Laddomat 22 & Boiler -->
+          <path d="M 440 286 L 228 286" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.8" />
+          <path id="flow-return" class="flow-arrow active-fast" d="M 440 286 L 228 286" stroke="#e0f2fe" stroke-width="2.5" />
 
-          <!-- Laddomat bypass (passive) -->
-          <path d="M 285 122 L 285 268" stroke="#f97316" stroke-width="3.5" stroke-dasharray="6 6" fill="none" opacity="0.7" />
+          <!-- Laddomat bypass vertical line -->
+          <path d="M 332 260 L 332 118" stroke="#f97316" stroke-width="4" stroke-dasharray="6 6" fill="none" opacity="0.7" />
 
-          <!-- DHW Preheat Branch (Tank coil -> DHW Input -> DHW Tank -> DHW Output) -->
-          <path d="M 594 106 L 760 106" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9" />
-          <path id="flow-dhw-in" class="flow-arrow active-slow" d="M 594 106 L 760 106" stroke="#fef3c7" stroke-width="2.5" />
-          <path d="M 760 156 L 594 156" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.75" />
+          <!-- DHW Preheat Input Branch (Coil -> DHW Tank) -->
+          <path d="M 616 106 L 764 106" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9" />
+          <path id="flow-dhw-in" class="flow-arrow active-slow" d="M 616 106 L 764 106" stroke="#fef3c7" stroke-width="2.5" />
+          <!-- DHW Return Pipe -->
+          <path d="M 764 156 L 616 156" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.75" />
 
-          <!-- DHW Hot Water Output Pipe (leaving right side of DHW Tank) -->
-          <path d="M 886 106 L 1060 106" stroke="#ef4444" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9" />
-          <path id="flow-dhw-out" class="flow-arrow active-slow" d="M 886 106 L 1060 106" stroke="#fef08a" stroke-width="2.5" />
-          <text x="1068" y="110" fill="#fca5a5" font-size="11" font-weight="700">To Taps</text>
+          <!-- DHW Output Pipe (DHW Tank -> Taps) -->
+          <path d="M 880 106 L 1030 106" stroke="#ef4444" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9" />
+          <path id="flow-dhw-out" class="flow-arrow active-slow" d="M 880 106 L 1030 106" stroke="#fef08a" stroke-width="2.5" />
+          <text x="1038" y="110" fill="#fca5a5" font-size="11" font-weight="700">To Taps</text>
 
-          <!-- Space Heating Branch (Tank -> ESBE -> Wilo -> Uponor) -->
-          <path d="M 594 224 L 870 224" stroke="#ef4444" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.88" />
-          <path id="flow-ufh-hot" class="flow-arrow active-slow" d="M 594 224 L 870 224" stroke="#fed7aa" stroke-width="2.4" />
-          <path d="M 870 274 L 594 274" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.8" />
-          <path d="M 690 274 L 690 224" stroke="#38bdf8" stroke-width="3.5" fill="none" opacity="0.75" />
+          <!-- Floor Heating Supply (PS2F -> ESBE -> Wilo -> Uponor) -->
+          <path d="M 616 218 L 838 218" stroke="#ef4444" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.85" />
+          <path id="flow-ufh" class="flow-arrow active-slow" d="M 616 218 L 838 218" stroke="#fed7aa" stroke-width="2.5" />
 
-          <!-- ==================== DHW DUAL THERMOMETER PILLS ==================== -->
-          <!-- DHW Input (Preheat Coil -> DHW Tank) -->
-          <g class="hover-target" data-tip="dhw" transform="translate(622, 68)">
-            <rect width="112" height="26" rx="13" fill="#451a03" stroke="#f59e0b" stroke-width="1.4" />
-            <circle id="dot-dhw-in-svg" cx="13" cy="13" r="4" fill="#f59e0b" />
-            <text id="svg-dhw-in" x="62" y="17" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">In: ??</text>
+          <!-- Floor Heating Return -->
+          <path d="M 838 258 L 616 258" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8" />
+          <!-- ESBE mixing vertical bypass -->
+          <path d="M 684 258 L 684 218" stroke="#38bdf8" stroke-width="4" fill="none" opacity="0.8" />
+
+          <!-- DHW INPUT TEMPERATURE PILL -->
+          <g transform="translate(636, 72)">
+            <rect width="106" height="24" rx="12" fill="#451a03" stroke="#f59e0b" stroke-width="1.4" />
+            <circle id="dot-dhw-in-svg" cx="12" cy="12" r="3.5" fill="#22c55e" />
+            <text id="svg-dhw-in" x="58" y="16" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">In: 66.0 °C</text>
           </g>
 
-          <!-- DHW Output (DHW Tank -> Taps) -->
-          <g class="hover-target" data-tip="dhw" transform="translate(918, 68)">
-            <rect width="118" height="26" rx="13" fill="#450a0a" stroke="#ef4444" stroke-width="1.4" />
-            <circle id="dot-dhw-out-svg" cx="13" cy="13" r="4" fill="#f59e0b" />
-            <text id="svg-dhw-out" x="65" y="17" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="700">Out: ??</text>
+          <!-- DHW OUTPUT TEMPERATURE PILL -->
+          <g transform="translate(902, 72)">
+            <rect width="110" height="24" rx="12" fill="#450a0a" stroke="#ef4444" stroke-width="1.4" />
+            <circle id="dot-dhw-out-svg" cx="12" cy="12" r="3.5" fill="#22c55e" />
+            <text id="svg-dhw-out" x="60" y="16" text-anchor="middle" fill="#fecaca" font-size="10.5" font-weight="700">Out: 61.5 °C</text>
           </g>
 
           <!-- ==================== 1. ATMOS DC 32S BOILER ==================== -->
-          <g class="hover-target" data-tip="boiler" transform="translate(46, 98)">
-            <rect width="146" height="216" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2" />
-            <text x="73" y="26" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">Atmos DC 32S</text>
-            <text x="73" y="42" text-anchor="middle" fill="#94a3b8" font-size="10">Wood-Gasification</text>
+          <g class="comp-node" data-tt="boiler">
+            <rect x="86" y="100" width="142" height="198" rx="14" fill="url(#boilerGrad)" stroke="#475569" stroke-width="2" />
+            <text x="157" y="124" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">Atmos DC 32S</text>
+            <text x="157" y="140" text-anchor="middle" fill="#94a3b8" font-size="10">Wood-Gasification</text>
 
-            <rect id="boiler-status-bg" x="28" y="54" width="90" height="22" rx="11" fill="#1e293b" stroke="#475569" stroke-width="1.2" />
-            <text id="boiler-status-txt" x="73" y="69" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="800">STANDBY</text>
+            <rect id="boiler-status-bg" x="116" y="150" width="82" height="20" rx="10" fill="#7c2d12" stroke="#f97316" stroke-width="1.2" />
+            <text id="boiler-status-txt" x="157" y="164" text-anchor="middle" fill="#fed7aa" font-size="10" font-weight="800">FIRING</text>
 
-            <!-- Fire chamber graphic -->
-            <rect id="boiler-fire-bg" x="26" y="88" width="94" height="86" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2" />
-            <path id="boiler-flame" d="M 73 102 C 88 122 96 138 90 156 C 86 168 60 168 56 156 C 50 138 58 122 73 102 Z" fill="#475569" opacity="0.35" />
+            <rect id="boiler-fire-bg" x="116" y="182" width="82" height="72" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2" />
+            <path id="boiler-flame" d="M157 195 C172 212 178 228 167 242 C161 249 152 249 146 242 C136 228 144 212 157 195 Z" fill="#f97316" />
 
-            <text id="boiler-net-txt" x="73" y="198" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700">Net: ??</text>
+            <text id="svg-boiler-kw" x="157" y="278" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700">Net: +24.5 kW</text>
           </g>
 
-          <!-- ==================== 2. LADDOMAT 22 (PASSIVE) ==================== -->
-          <g class="hover-target" data-tip="laddomat" transform="translate(285, 268)">
-            <circle r="22" fill="#0f172a" stroke="#64748b" stroke-width="2.2" />
-            <polygon points="-7,-9 11,0 -7,9" fill="#cbd5e1" />
-            <text x="0" y="38" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">Laddomat 22</text>
-            <text x="0" y="51" text-anchor="middle" fill="#94a3b8" font-size="9.5">(analog gauges)</text>
+          <!-- ==================== 2. LADDOMAT 22 ==================== -->
+          <g class="comp-node" data-tt="laddomat">
+            <circle cx="332" cy="286" r="22" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+            <polygon points="326,275 344,286 326,297" fill="#cbd5e1" />
+            <text x="332" y="324" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">Laddomat 22</text>
+            <text x="332" y="338" text-anchor="middle" fill="#64748b" font-size="9.5">(analog gauges)</text>
           </g>
 
-          <!-- ==================== 3. REGULUS PS2F 4000L TANK ==================== -->
-          <g class="hover-target" data-tip="tank" transform="translate(420, 56)">
-            <rect id="tank-body" width="174" height="296" rx="34" fill="url(#tankGradGray)" stroke="#475569" stroke-width="2.5" />
+          <!-- ==================== 3. REGULUS PS2F 4000 L ==================== -->
+          <g class="comp-node" data-tt="tank">
+            <rect x="440" y="54" width="176" height="278" rx="28" fill="url(#tankGrad)" stroke="#64748b" stroke-width="2.2" />
 
-            <!-- Internal DHW preheat coil -->
-            <path d="M 174 50 L 136 50 C 122 50 122 66 136 66 C 150 66 150 82 136 82 C 122 82 122 100 136 100 L 174 100" fill="none" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round" opacity="0.88" />
+            <!-- Internal DHW Preheat Coil -->
+            <path d="M 616 106 L 560 106 C 544 106 544 122 560 122 C 576 122 576 138 560 138 C 544 138 544 156 560 156 L 616 156"
+                  fill="none" stroke="#fef3c7" stroke-width="3.2" stroke-linecap="round" clip-path="url(#tankClip)" opacity="0.85" />
 
-            <!-- Center energy readout -->
-            <rect x="30" y="138" width="114" height="62" rx="10" fill="rgba(11, 18, 32, 0.84)" stroke="rgba(148, 163, 184, 0.35)" stroke-width="1.2" />
-            <text x="87" y="154" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">PS2F 4000 L</text>
-            <text id="svg-tank-kwh" x="87" y="175" text-anchor="middle" fill="#ffffff" font-size="15.5" font-weight="800">??</text>
-            <text id="svg-tank-soc" x="87" y="191" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">SoC: ??</text>
+            <!-- Top Probe -->
+            <circle id="dot-t-top-svg" cx="458" cy="86" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+            <text id="svg-t-top" x="468" y="90" fill="#ffffff" font-size="11" font-weight="800">Top: 82 °C</text>
 
-            <!-- 3x DS18B20 Probe Indicators: h=0.90, h=0.67, h=0.15 -->
-            <g transform="translate(10, 30)">
-              <circle id="dot-tank-top" cx="4" cy="0" r="4.5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5" />
-              <text id="svg-t-top" x="14" y="4" fill="#f8fafc" font-size="11" font-weight="800">Top: ??</text>
-            </g>
+            <!-- Mid Probe -->
+            <circle id="dot-t-mid-svg" cx="458" cy="148" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+            <text id="svg-t-mid" x="468" y="152" fill="#ffffff" font-size="11" font-weight="800">Mid (2/3): 74 °C</text>
 
-            <g transform="translate(10, 98)">
-              <circle id="dot-tank-mid" cx="4" cy="0" r="4.5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5" />
-              <text id="svg-t-mid" x="14" y="4" fill="#f8fafc" font-size="11" font-weight="800">Mid (2/3): ??</text>
-            </g>
+            <!-- Center Energy Box -->
+            <rect x="470" y="182" width="116" height="58" rx="10" fill="rgba(7, 13, 25, 0.78)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+            <text x="528" y="199" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">PS2F 4000 L</text>
+            <text id="svg-tank-kwh" x="528" y="218" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">128.4 kWh</text>
+            <text id="svg-tank-soc" x="528" y="233" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">SoC: 55%</text>
 
-            <g transform="translate(10, 252)">
-              <circle id="dot-tank-low" cx="4" cy="0" r="4.5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5" />
-              <text id="svg-t-low" x="14" y="4" fill="#f8fafc" font-size="11" font-weight="800">Low: ??</text>
-            </g>
+            <!-- Low Probe -->
+            <circle id="dot-t-low-svg" cx="458" cy="296" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+            <text id="svg-t-low" x="468" y="300" fill="#ffffff" font-size="11" font-weight="800">Low: 42 °C</text>
 
-            <text x="87" y="318" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="800">Regulus PS2F 4000 L</text>
-            <text x="87" y="333" text-anchor="middle" fill="#94a3b8" font-size="9.5">3× DS18B20 (h = 0.90 / 0.67 / 0.15)</text>
+            <text x="528" y="352" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">Regulus PS2F 4000 L</text>
+            <text x="528" y="366" text-anchor="middle" fill="#94a3b8" font-size="9.5">3× DS18B20 (h = 0.90 / 0.67 / 0.15)</text>
           </g>
 
           <!-- ==================== 4. DHW TANK ==================== -->
-          <g class="hover-target" data-tip="dhw" transform="translate(760, 74)">
-            <rect width="126" height="106" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
-            <text x="63" y="25" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">DHW Tank</text>
-            <text id="svg-dhw-temp" x="63" y="61" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800">??</text>
-            <text id="svg-dhw-sub" x="63" y="84" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600">No sensor</text>
+          <g class="comp-node" data-tt="dhw">
+            <rect x="764" y="72" width="116" height="104" rx="16" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+            <text x="822" y="96" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">DHW Tank</text>
+            <text id="svg-dhw-temp" x="822" y="132" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">59 °C</text>
+            <text id="svg-dhw-sub" x="822" y="156" text-anchor="middle" fill="#94a3b8" font-size="10.5">Preheated</text>
           </g>
 
           <!-- ==================== 5. ESBE MIXING VALVE ==================== -->
-          <g class="hover-target" data-tip="esbe" transform="translate(690, 224)">
-            <circle r="18" fill="#0f172a" stroke="#f97316" stroke-width="2.2" />
-            <polygon points="-6,-7 8,0 -6,7" fill="#f97316" />
-            <text x="0" y="-26" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="700">ESBE</text>
-            <text x="0" y="-14" text-anchor="middle" fill="#94a3b8" font-size="9">Mixing</text>
+          <g class="comp-node" data-tt="esbe">
+            <circle cx="684" cy="218" r="18" fill="#0f172a" stroke="#f97316" stroke-width="2" />
+            <polygon points="678,210 692,218 678,226" fill="#f97316" />
+            <text x="684" y="190" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">ESBE</text>
+            <text x="684" y="200" text-anchor="middle" fill="#94a3b8" font-size="8.5">Mixing</text>
           </g>
 
-          <!-- ==================== 6. WILO-YONOS PICO PUMP ==================== -->
-          <g class="hover-target" data-tip="wilo" transform="translate(790, 224)">
-            <circle r="20" fill="#0f172a" stroke="#10b981" stroke-width="2.2" />
-            <path d="M -8 -8 L 8 8 M 8 -8 L -8 8" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" />
-            <text x="0" y="-28" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">Wilo-Yonos</text>
-            <text x="0" y="-16" text-anchor="middle" fill="#94a3b8" font-size="8.8">PICO plus</text>
+          <!-- ==================== 6. WILO-YONOS PUMP ==================== -->
+          <g class="comp-node" data-tt="wilo">
+            <circle cx="764" cy="218" r="18" fill="#0f172a" stroke="#10b981" stroke-width="2" />
+            <path d="M756 210 L772 226 M772 210 L756 226" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" />
+            <text x="764" y="190" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">Wilo-Yonos</text>
+            <text x="764" y="200" text-anchor="middle" fill="#94a3b8" font-size="8.5">PICO plus</text>
           </g>
 
           <!-- ==================== 7. UPONOR SMATRIX MANIFOLD ==================== -->
-          <g class="hover-target" data-tip="uponor" transform="translate(870, 186)">
-            <rect width="290" height="106" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2" />
-            <text x="145" y="23" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="800">Uponor Smatrix</text>
-            <text x="145" y="38" text-anchor="middle" fill="#94a3b8" font-size="9.5">Underfloor Heating Manifold</text>
+          <g class="comp-node" data-tt="ufh">
+            <rect x="838" y="192" width="234" height="86" rx="14" fill="#0f172a" stroke="#475569" stroke-width="2" />
+            <text x="955" y="213" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="800">Uponor Smatrix</text>
+            <text x="955" y="226" text-anchor="middle" fill="#94a3b8" font-size="9.5">Underfloor Heating Manifold</text>
 
-            <rect x="18" y="48" width="120" height="46" rx="10" fill="#2a1510" stroke="#ea580c" stroke-width="1.4" />
-            <text x="78" y="65" text-anchor="middle" fill="#fdba74" font-size="9.5" font-weight="700">SUPPLY (CURVE)</text>
-            <text id="svg-ufh-supply" x="78" y="84" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="800">??</text>
+            <rect x="852" y="234" width="98" height="36" rx="8" fill="#431407" stroke="#ea580c" stroke-width="1.2" />
+            <text x="901" y="246" text-anchor="middle" fill="#fdba74" font-size="8.5" font-weight="700">SUPPLY (CURVE)</text>
+            <text id="svg-ufh-supply" x="901" y="263" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">34.1 °C</text>
 
-            <rect x="152" y="48" width="120" height="46" rx="10" fill="#0c2238" stroke="#38bdf8" stroke-width="1.4" />
-            <text x="212" y="65" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="700">RETURN</text>
-            <text id="svg-ufh-return" x="212" y="84" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="800">??</text>
+            <rect x="960" y="234" width="98" height="36" rx="8" fill="#082f49" stroke="#0284c7" stroke-width="1.2" />
+            <text x="1009" y="246" text-anchor="middle" fill="#7dd3fc" font-size="8.5" font-weight="700">RETURN</text>
+            <text id="svg-ufh-return" x="1009" y="263" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">29.1 °C</text>
           </g>
 
-          <!-- ==================== 8. eWIND LTR-4 VENTILATION ==================== -->
-          <g class="hover-target" data-tip="ewind" transform="translate(870, 308)">
-            <rect width="290" height="92" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2" />
-            <text x="16" y="22" fill="#f8fafc" font-size="11.5" font-weight="800">eWind LTR-4 Balanced Ventilation</text>
-            <rect x="216" y="9" width="60" height="19" rx="9" fill="rgba(16, 185, 129, 0.16)" stroke="#10b981" stroke-width="1.1" />
-            <text id="svg-ewind-eff" x="246" y="22" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="800">Eff: ??</text>
+          <!-- ==================== 8. EWIND LTR-4 VENTILATION ==================== -->
+          <g class="comp-node" data-tt="ewind">
+            <rect x="780" y="294" width="292" height="90" rx="14" fill="#0f172a" stroke="#475569" stroke-width="2" />
+            <text x="888" y="314" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">eWind LTR-4 Balanced Ventilation</text>
+            <rect x="1002" y="301" width="58" height="18" rx="9" fill="#064e3b" stroke="#10b981" stroke-width="1.2" />
+            <text id="svg-ewind-eff" x="1031" y="314" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="800">Eff: 86%</text>
 
-            <!-- Heat exchanger diamond -->
-            <polygon points="145,35 169,56 145,77 121,56" fill="#1e293b" stroke="#10b981" stroke-width="1.6" />
-            <line x1="131" y1="45" x2="159" y2="67" stroke="#38bdf8" stroke-width="1.5" />
-            <line x1="131" y1="67" x2="159" y2="45" stroke="#f59e0b" stroke-width="1.5" />
+            <!-- Heat Exchanger Diamond -->
+            <polygon points="926,326 952,350 926,374 900,350" fill="#111827" stroke="#64748b" stroke-width="1.5" />
+            <line x1="912" y1="338" x2="940" y2="362" stroke="#10b981" stroke-width="2" />
+            <line x1="940" y1="338" x2="912" y2="362" stroke="#f59e0b" stroke-width="2" />
 
-            <text x="16" y="45" fill="#94a3b8" font-size="8.8" font-weight="700">OUTDOOR AIR</text>
-            <text id="svg-ewind-out" x="16" y="59" fill="#7dd3fc" font-size="12" font-weight="800">??</text>
+            <!-- Left Labels -->
+            <text x="794" y="336" fill="#94a3b8" font-size="8.5" font-weight="700">OUTDOOR AIR</text>
+            <text id="svg-ewind-out" x="794" y="349" fill="#38bdf8" font-size="11.5" font-weight="800">2.0 °C</text>
+            <text x="794" y="365" fill="#94a3b8" font-size="8.5" font-weight="700">EXHAUST AIR</text>
+            <text id="svg-ewind-exh" x="794" y="378" fill="#cbd5e1" font-size="11.5" font-weight="800">5.4 °C</text>
 
-            <text x="16" y="75" fill="#94a3b8" font-size="8.8" font-weight="700">EXHAUST AIR</text>
-            <text id="svg-ewind-exh" x="16" y="87" fill="#cbd5e1" font-size="12" font-weight="800">??</text>
-
-            <text x="274" y="45" text-anchor="end" fill="#94a3b8" font-size="8.8" font-weight="700">SUPPLY AIR</text>
-            <text id="svg-ewind-sup" x="274" y="59" text-anchor="end" fill="#6ee7b7" font-size="12" font-weight="800">??</text>
-
-            <text x="274" y="75" text-anchor="end" fill="#94a3b8" font-size="8.8" font-weight="700">EXTRACT AIR</text>
-            <text id="svg-ewind-ext" x="274" y="87" text-anchor="end" fill="#fde68a" font-size="12" font-weight="800">??</text>
+            <!-- Right Labels -->
+            <text x="1058" y="336" text-anchor="end" fill="#94a3b8" font-size="8.5" font-weight="700">SUPPLY AIR</text>
+            <text id="svg-ewind-sup" x="1058" y="349" text-anchor="end" fill="#6ee7b7" font-size="11.5" font-weight="800">18.8 °C</text>
+            <text x="1058" y="365" text-anchor="end" fill="#94a3b8" font-size="8.5" font-weight="700">EXTRACT AIR</text>
+            <text id="svg-ewind-ext" x="1058" y="378" text-anchor="end" fill="#fbbf24" font-size="11.5" font-weight="800">21.5 °C</text>
           </g>
         </svg>
       </div>
     </main>
 
-    <!-- ==================== 3. BOTTOM SENSOR STRIP ==================== -->
-    <footer class="bottom-grid">
-      <section class="strip-group">
+    <!-- BOTTOM SENSOR STRIP -->
+    <section class="bottom-grid">
+      <div class="strip-card">
         <div class="strip-head">
-          <span class="strip-title">Indoor Zones</span>
-          <span class="strip-sub">Uponor Smatrix / Room Probes</span>
+          <span>Indoor Zones</span>
+          <span>Uponor Smatrix / Room Probes</span>
         </div>
         <div class="zone-row-4">
-          <div class="zone-card">
-            <div class="zone-name"><span class="sensor-dot" id="dot-living"></span>Living / Kitchen</div>
-            <div class="zone-val" id="z-living">??</div>
-            <div class="zone-note">Main zone</div>
+          <div class="zone-tile">
+            <div class="zone-name"><span class="sensor-dot ok" id="dot-living"></span>Living / Kitchen</div>
+            <div class="zone-temp" id="z-living">21.6 °C</div>
+            <div class="zone-sub">Main zone</div>
           </div>
-          <div class="zone-card">
-            <div class="zone-name"><span class="sensor-dot" id="dot-bath"></span>Bathroom</div>
-            <div class="zone-val" id="z-bath">??</div>
-            <div class="zone-note">Floor heat</div>
+          <div class="zone-tile">
+            <div class="zone-name"><span class="sensor-dot ok" id="dot-bath"></span>Bathroom</div>
+            <div class="zone-temp" id="z-bath">22.8 °C</div>
+            <div class="zone-sub">Floor heat</div>
           </div>
-          <div class="zone-card">
-            <div class="zone-name"><span class="sensor-dot" id="dot-bed"></span>Bedroom</div>
-            <div class="zone-val" id="z-bed">??</div>
-            <div class="zone-note">Sleeping</div>
+          <div class="zone-tile">
+            <div class="zone-name"><span class="sensor-dot ok" id="dot-bed"></span>Bedroom</div>
+            <div class="zone-temp" id="z-bed">18.5 °C</div>
+            <div class="zone-sub">Sleeping</div>
           </div>
-          <div class="zone-card">
-            <div class="zone-name"><span class="sensor-dot" id="dot-boilerRoom"></span>Boiler / Laundry</div>
-            <div class="zone-val" id="z-boilerRoom">??</div>
-            <div class="zone-note">Utility</div>
+          <div class="zone-tile">
+            <div class="zone-name"><span class="sensor-dot ok" id="dot-boilerRoom"></span>Boiler / Laundry</div>
+            <div class="zone-temp" id="z-boilerRoom">24.0 °C</div>
+            <div class="zone-sub">Utility</div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section class="strip-group">
+      <div class="strip-card">
         <div class="strip-head">
-          <span class="strip-title">Outbuildings &amp; Storage</span>
-          <span class="strip-sub">DS18B20 / Shelly</span>
+          <span>Outbuildings &amp; Storage</span>
+          <span>DS18B20 / Shelly</span>
         </div>
         <div class="zone-row-2">
-          <div class="zone-card">
-            <div class="zone-name"><span class="sensor-dot" id="dot-garage"></span>Garage</div>
-            <div class="zone-val" id="z-garage">??</div>
-            <div class="zone-note">Frost-safe</div>
+          <div class="zone-tile">
+            <div class="zone-name"><span class="sensor-dot ok" id="dot-garage"></span>Garage</div>
+            <div class="zone-temp" id="z-garage">11.2 °C</div>
+            <div class="zone-sub">Frost-safe</div>
           </div>
-          <div class="zone-card">
-            <div class="zone-name"><span class="sensor-dot" id="dot-pantry"></span>Pantry</div>
-            <div class="zone-val" id="z-pantry">??</div>
-            <div class="zone-note">Cold storage</div>
+          <div class="zone-tile">
+            <div class="zone-name"><span class="sensor-dot ok" id="dot-pantry"></span>Pantry</div>
+            <div class="zone-temp" id="z-pantry">8.4 °C</div>
+            <div class="zone-sub">Cold storage</div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section class="strip-group">
+      <div class="strip-card">
         <div class="strip-head">
-          <span class="strip-title">Outdoor</span>
-          <span class="strip-sub">North Wall</span>
+          <span>Outdoor</span>
+          <span>North Wall</span>
         </div>
-        <div class="zone-card">
-          <div class="zone-name"><span class="sensor-dot" id="dot-outdoor"></span>Current</div>
-          <div class="zone-val" id="z-outdoor">??</div>
-          <div class="zone-note">Outdoor probe</div>
+        <div class="zone-row-1">
+          <div class="zone-tile">
+            <div class="zone-name"><span class="sensor-dot ok" id="dot-outdoor"></span>Current</div>
+            <div class="zone-temp" id="z-outdoor" style="color:#38bdf8;">2.0 °C</div>
+            <div class="zone-sub">Outdoor probe</div>
+          </div>
         </div>
-      </section>
-    </footer>
+      </div>
+    </section>
   </div>
 
-  <!-- Tooltip -->
-  <div id="tooltip" class="tooltip">
-    <div class="tooltip-title" id="tip-title"></div>
-    <div class="tooltip-source" id="tip-source"></div>
-    <div id="tip-body"></div>
+  <!-- TOOLTIP -->
+  <div id="tooltip">
+    <div class="tt-title" id="tt-title">Component</div>
+    <div class="tt-source" id="tt-source">Source</div>
+    <div id="tt-body"></div>
   </div>
 
-  <!-- ==================== 4. SIMULATE DRAWER ==================== -->
-  <aside id="sim-drawer" class="sim-drawer" aria-label="Offline Simulate Controls">
+  <!-- SIMULATE DRAWER -->
+  <aside class="sim-drawer" id="sim-drawer">
     <div class="drawer-head">
-      <span class="drawer-title">Offline Simulate Sliders</span>
-      <button class="close-btn" id="btn-close-sim">Close</button>
+      <h3>Simulate Readings</h3>
+      <button class="close-btn" id="btn-close-sim">&times;</button>
     </div>
 
     <div class="ctrl-slider">
       <div class="ctrl-slider-head"><span>Boiler Net Power</span><span id="val-net-kw">+24.5 kW</span></div>
-      <input type="range" class="hot-thumb" id="ctrl-net-kw" min="-12" max="32" step="0.5" value="24.5" />
+      <input type="range" class="hot-thumb" id="ctrl-net-kw" min="-15" max="35" step="0.5" value="24.5" />
     </div>
     <div class="ctrl-slider">
       <div class="ctrl-slider-head"><span>Tank Top (h=0.90)</span><span id="val-t-top">82 °C</span></div>
-      <input type="range" class="hot-thumb" id="ctrl-t-top" min="35" max="90" step="1" value="82" />
+      <input type="range" class="hot-thumb" id="ctrl-t-top" min="35" max="95" step="1" value="82" />
     </div>
     <div class="ctrl-slider">
       <div class="ctrl-slider-head"><span>Tank Mid (h=0.67)</span><span id="val-t-mid">74 °C</span></div>
-      <input type="range" class="hot-thumb" id="ctrl-t-mid" min="35" max="90" step="1" value="74" />
+      <input type="range" class="hot-thumb" id="ctrl-t-mid" min="30" max="90" step="1" value="74" />
     </div>
     <div class="ctrl-slider">
       <div class="ctrl-slider-head"><span>Tank Low (h=0.15)</span><span id="val-t-low">42 °C</span></div>
-      <input type="range" id="ctrl-t-low" min="25" max="85" step="1" value="42" />
+      <input type="range" id="ctrl-t-low" min="20" max="80" step="1" value="42" />
     </div>
     <div class="ctrl-slider">
       <div class="ctrl-slider-head"><span>Outdoor Temp</span><span id="val-out">2.0 °C</span></div>
-      <input type="range" id="ctrl-out" min="-15" max="20" step="0.5" value="2.0" />
+      <input type="range" id="ctrl-out" min="-20" max="25" step="0.5" value="2.0" />
     </div>
     <div class="ctrl-slider">
       <div class="ctrl-slider-head"><span>DHW Input (Preheat Coil)</span><span id="val-dhw-in">66.0 °C</span></div>
       <input type="range" class="hot-thumb" id="ctrl-dhw-in" min="25" max="85" step="0.5" value="66.0" />
     </div>
     <div class="ctrl-slider">
-      <div class="ctrl-slider-head"><span>DHW Output (To Taps)</span><span id="val-dhw-out">61.5 °C</span></div>
+      <div class="ctrl-slider-head"><span>DHW Output (Hot Water)</span><span id="val-dhw-out">61.5 °C</span></div>
       <input type="range" class="hot-thumb" id="ctrl-dhw-out" min="25" max="85" step="0.5" value="61.5" />
     </div>
   </aside>
 
-  <!-- ==================== 5. API SETTINGS MODAL ==================== -->
-  <div id="api-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
-    <div class="modal">
+  <!-- API SETTINGS MODAL -->
+  <div class="modal-backdrop" id="api-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
       <div class="modal-head">
-        <span class="modal-title" id="api-modal-title">Homey Pro API Settings &amp; Sensor Mappings</span>
-        <button class="close-btn" id="btn-close-api">Close</button>
+        <h2 id="api-modal-title">Homey Pro API &amp; Sensor Mapping</h2>
+        <button class="close-btn" id="btn-close-api">&times;</button>
       </div>
 
-      <div>
+      <div class="cfg-section">
         <div class="cfg-section-title">Connection</div>
         <div class="cfg-grid-2">
           <div class="cfg-field">
-            <label for="cfg-url">Homey Pro URL (Cloud or Local IP)</label>
-            <input id="cfg-url" type="text" placeholder="https://6944fc3a43fd16fd4cce57d5.connect.athom.com" />
+            <label for="cfg-url">Homey Pro URL</label>
+            <input id="cfg-url" type="text" placeholder="https://<cloud-id>.connect.athom.com" />
           </div>
           <div class="cfg-field">
-            <label for="cfg-key">API Key (Bearer Token)</label>
-            <input id="cfg-key" type="password" placeholder="Paste read-only Homey API Key" />
+            <label for="cfg-key">API Key (Read-only)</label>
+            <input id="cfg-key" type="password" placeholder="Paste Homey Pro API key" />
           </div>
         </div>
-        <div class="cfg-grid-3" style="margin-top:9px;">
+        <div class="cfg-grid-3" style="margin-top:10px;">
           <div class="cfg-field">
             <label for="cfg-poll">Polling Interval (seconds)</label>
             <input id="cfg-poll" type="number" min="5" max="300" value="15" />
@@ -1063,15 +1058,15 @@
           <div class="cfg-field">
             <label for="cfg-mode">Data Source Mode</label>
             <select id="cfg-mode">
-              <option value="simulate">Simulate (Offline Sliders)</option>
+              <option value="simulate">Simulate (Interactive Sliders)</option>
               <option value="live">Live (Homey API — No Fallback)</option>
             </select>
           </div>
         </div>
       </div>
 
-      <div>
-        <div class="cfg-section-title">Tank &amp; Hydronic Mappings (deviceId:capabilityId or Logic variable name)</div>
+      <div class="cfg-section">
+        <div class="cfg-section-title">Tank &amp; Hydronic Mappings (deviceId:capabilityId or Logic Variable Name)</div>
         <div class="cfg-grid-3">
           <div class="cfg-field"><label for="map-tankTop"><span class="sensor-dot" id="mdot-tankTop"></span>Tank Top (h=0.90)</label><input id="map-tankTop" type="text" placeholder="deviceId:cap or Logic var" /></div>
           <div class="cfg-field"><label for="map-tankMid"><span class="sensor-dot" id="mdot-tankMid"></span>Tank Mid (h=0.67)</label><input id="map-tankMid" type="text" placeholder="deviceId:cap or Logic var" /></div>
@@ -1086,7 +1081,7 @@
         </div>
       </div>
 
-      <div>
+      <div class="cfg-section">
         <div class="cfg-section-title">Indoor, Outbuildings &amp; eWind LTR-4 Ventilation</div>
         <div class="cfg-grid-4">
           <div class="cfg-field"><label for="map-living"><span class="sensor-dot" id="mdot-living"></span>Living / Kitchen</label><input id="map-living" type="text" placeholder="deviceId:cap or Logic var" /></div>
@@ -1101,27 +1096,39 @@
         </div>
       </div>
 
-      <div class="id-list" id="discovered-ids"></div>
+      <!-- LARGE DISCOVERED DEVICES LIST -->
+      <div class="discovered-section">
+        <div class="cfg-section-title">Discovered Homey Devices &amp; Logic Variables (Click any row to copy ID)</div>
+        <input type="text" class="id-filter-input" id="id-filter" placeholder="Search / filter by device name, capability, or Logic variable ID..." />
+        <div class="id-list" id="discovered-ids">
+          <div class="id-empty">Click "Test Connection &amp; List IDs" below to load your Homey Pro temperature/power capabilities and numeric Logic variables.</div>
+        </div>
+      </div>
+
       <div class="test-status" id="test-status"></div>
 
       <div class="modal-actions">
-        <button class="btn btn-secondary" id="btn-test-api">Test Connection &amp; List IDs</button>
-        <button class="btn btn-primary" id="btn-save-api">Save &amp; Close</button>
+        <button class="btn btn-secondary" id="btn-test-api" type="button">Test Connection &amp; List IDs</button>
+        <button class="btn btn-primary" id="btn-save-api" type="button">Save &amp; Close</button>
       </div>
     </div>
   </div>
 
   <script>
-    (() => {
-      "use strict";
-
-      const STORAGE_KEY = "homeyHeatingDashboardConfigV2";
-      const MAX_KWH = (4000 * 1.163 * 50) / 1000; // 232.6 kWh
+    (function () {
+      const STORAGE_KEY = "homey_heating_dashboard_v2";
+      const TANK_LITERS = 4000;
+      const T_MIN = 35;
+      const T_MAX = 85;
+      const MAX_KWH = TANK_LITERS * 0.001163 * (T_MAX - T_MIN); // ~232.6 kWh
 
       const MAPPING_KEYS = [
-        "tankTop", "tankMid", "tankLow", "boilerNetKw", "dhwIn", "dhwOut", "dhwTank",
-        "floorSupply", "floorReturn", "outdoor", "living", "bath", "bed", "boilerRoom",
-        "garage", "pantry", "ewindSupply", "ewindExtract", "ewindExhaust"
+        "tankTop", "tankMid", "tankLow", "boilerNetKw",
+        "dhwIn", "dhwOut", "dhwTank",
+        "floorSupply", "floorReturn", "outdoor",
+        "living", "bath", "bed", "boilerRoom",
+        "garage", "pantry",
+        "ewindSupply", "ewindExtract", "ewindExhaust"
       ];
 
       const DEFAULT_CONFIG = {
@@ -1134,284 +1141,357 @@
       };
 
       const SIM_DEFAULTS = {
-        tankTop: 82, tankMid: 74, tankLow: 42, netKw: 24.5, outdoor: 2.0,
-        dhwIn: 66.0, dhwOut: 61.5, dhwTank: 59,
+        tankTop: 82, tankMid: 74, tankLow: 42, netKw: 24.5,
+        outdoor: 2.0, dhwIn: 66.0, dhwOut: 61.5, dhwTank: 59,
         floorSupply: 34.1, floorReturn: 29.1,
         living: 21.6, bath: 22.8, bed: 18.5, boilerRoom: 24.0,
         garage: 11.2, pantry: 8.4,
         ewindSupply: 18.8, ewindExtract: 21.5, ewindExhaust: 5.4
       };
 
-      let config = loadConfig();
-      let state = { ...SIM_DEFAULTS };
-      let sensorStatus = {}; // key -> "ok" | "unmapped" | "error" | "stale"
-      let lastKwhSample = null;
-      let pollTimer = null;
-
-      function loadConfig() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(DEFAULT_CONFIG);
-          const parsed = JSON.parse(raw);
-          return {
-            ...structuredClone(DEFAULT_CONFIG),
-            ...parsed,
-            mappings: { ...DEFAULT_CONFIG.mappings, ...(parsed.mappings || {}) }
-          };
-        } catch {
-          return structuredClone(DEFAULT_CONFIG);
-        }
-      }
-
-      function saveConfig() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-      }
-
       const $ = (id) => document.getElementById(id);
 
       const els = {
-        kpiKwh: $("kpi-kwh"), kpiSoc: $("kpi-soc"),
-        kpiKw: $("kpi-kw"), kpiKwSub: $("kpi-kw-sub"),
-        kpiOut: $("kpi-out"), kpiInAvg: $("kpi-in-avg"), kpiInSub: $("kpi-in-sub"),
+        kpiKwh: $("kpi-kwh"), kpiSoc: $("kpi-soc"), kpiKwhMax: $("kpi-kwh-max"),
+        kpiKw: $("kpi-kw"), kpiKwMode: $("kpi-kw-mode"),
+        kpiOutdoor: $("kpi-outdoor"), kpiIndoor: $("kpi-indoor"), kpiIndoorSub: $("kpi-indoor-sub"),
         connBadge: $("conn-badge"), connText: $("conn-text"),
 
-        btnApi: $("btn-api"), btnSim: $("btn-sim"),
-        simDrawer: $("sim-drawer"), btnCloseSim: $("btn-close-sim"),
-        apiModal: $("api-modal"), btnCloseApi: $("btn-close-api"),
+        btnOpenApi: $("btn-open-api"), btnCloseApi: $("btn-close-api"), apiModal: $("api-modal"),
+        btnToggleSim: $("btn-toggle-sim"), btnCloseSim: $("btn-close-sim"), simDrawer: $("sim-drawer"),
         btnTestApi: $("btn-test-api"), btnSaveApi: $("btn-save-api"),
-        testStatus: $("test-status"), discoveredIds: $("discovered-ids"),
+        testStatus: $("test-status"), discoveredIds: $("discovered-ids"), idFilter: $("id-filter"),
 
-        cfgUrl: $("cfg-url"), cfgKey: $("cfg-key"),
-        cfgPoll: $("cfg-poll"), cfgStale: $("cfg-stale"), cfgMode: $("cfg-mode"),
+        cfgUrl: $("cfg-url"), cfgKey: $("cfg-key"), cfgPoll: $("cfg-poll"),
+        cfgStale: $("cfg-stale"), cfgMode: $("cfg-mode"),
 
-        ctrlNetKw: $("ctrl-net-kw"), ctrlTTop: $("ctrl-t-top"),
-        ctrlTMid: $("ctrl-t-mid"), ctrlTLow: $("ctrl-t-low"),
-        ctrlOut: $("ctrl-out"), ctrlDhwIn: $("ctrl-dhw-in"), ctrlDhwOut: $("ctrl-dhw-out"),
+        ctrlNetKw: $("ctrl-net-kw"), ctrlTTop: $("ctrl-t-top"), ctrlTMid: $("ctrl-t-mid"),
+        ctrlTLow: $("ctrl-t-low"), ctrlOut: $("ctrl-out"), ctrlDhwIn: $("ctrl-dhw-in"), ctrlDhwOut: $("ctrl-dhw-out"),
+        valNetKw: $("val-net-kw"), valTTop: $("val-t-top"), valTMid: $("val-t-mid"),
+        valTLow: $("val-t-low"), valOut: $("val-out"), valDhwIn: $("val-dhw-in"), valDhwOut: $("val-dhw-out"),
 
-        valNetKw: $("val-net-kw"), valTTop: $("val-t-top"),
-        valTMid: $("val-t-mid"), valTLow: $("val-t-low"),
-        valOut: $("val-out"), valDhwIn: $("val-dhw-in"), valDhwOut: $("val-dhw-out"),
-
-        tankBody: $("tank-body"),
-        gradTop: $("grad-stop-top"), gradMid: $("grad-stop-mid"), gradLow: $("grad-stop-low"),
-        svgTankKwh: $("svg-tank-kwh"), svgTankSoc: $("svg-tank-soc"),
-        svgTTop: $("svg-t-top"), svgTMid: $("svg-t-mid"), svgTLow: $("svg-t-low"),
-        dotTankTop: $("dot-tank-top"), dotTankMid: $("dot-tank-mid"), dotTankLow: $("dot-tank-low"),
-
+        flowCharge: $("flow-charge"), flowReturn: $("flow-return"),
+        flowDhwIn: $("flow-dhw-in"), flowDhwOut: $("flow-dhw-out"), flowUfh: $("flow-ufh"),
         boilerStatusBg: $("boiler-status-bg"), boilerStatusTxt: $("boiler-status-txt"),
-        boilerFlame: $("boiler-flame"), boilerNetTxt: $("boiler-net-txt"),
-        flowChargeHot: $("flow-charge-hot"), flowChargeCold: $("flow-charge-cold"),
+        boilerFlame: $("boiler-flame"), svgBoilerKw: $("svg-boiler-kw"),
 
-        svgDhwIn: $("svg-dhw-in"), svgDhwOut: $("svg-dhw-out"),
-        dotDhwInSvg: $("dot-dhw-in-svg"), dotDhwOutSvg: $("dot-dhw-out-svg"),
+        gradStopTop: $("grad-stop-top"), gradStopMid: $("grad-stop-mid"), gradStopLow: $("grad-stop-low"),
+        dotTTopSvg: $("dot-t-top-svg"), dotTMidSvg: $("dot-t-mid-svg"), dotTLowSvg: $("dot-t-low-svg"),
+        svgTTop: $("svg-t-top"), svgTMid: $("svg-t-mid"), svgTLow: $("svg-t-low"),
+        svgTankKwh: $("svg-tank-kwh"), svgTankSoc: $("svg-tank-soc"),
+
+        dotDhwInSvg: $("dot-dhw-in-svg"), svgDhwIn: $("svg-dhw-in"),
+        dotDhwOutSvg: $("dot-dhw-out-svg"), svgDhwOut: $("svg-dhw-out"),
         svgDhwTemp: $("svg-dhw-temp"), svgDhwSub: $("svg-dhw-sub"),
 
         svgUfhSupply: $("svg-ufh-supply"), svgUfhReturn: $("svg-ufh-return"),
         svgEwindEff: $("svg-ewind-eff"), svgEwindOut: $("svg-ewind-out"),
-        svgEwindSup: $("svg-ewind-sup"), svgEwindExt: $("svg-ewind-ext"), svgEwindExh: $("svg-ewind-exh"),
+        svgEwindExh: $("svg-ewind-exh"), svgEwindSup: $("svg-ewind-sup"), svgEwindExt: $("svg-ewind-ext"),
 
-        tooltip: $("tooltip"), tipTitle: $("tip-title"), tipSource: $("tip-source"), tipBody: $("tip-body")
+        tooltip: $("tooltip"), ttTitle: $("tt-title"), ttSource: $("tt-source"), ttBody: $("tt-body")
       };
 
-      function statusColor(st) {
-        if (st === "ok") return "#22c55e";
-        if (st === "error" || st === "stale") return "#ef4444";
+      let config = loadConfig();
+      let state = { ...SIM_DEFAULTS };
+      let sensorMeta = {}; // key -> { status: 'ok' | 'unmapped' | 'error' | 'stale', value: number|null, ts: number|null }
+      let lastKwhSample = null;
+      let pollTimer = null;
+      let discoveredCache = [];
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_CONFIG,
+            ...parsed,
+            mappings: { ...DEFAULT_CONFIG.mappings, ...(parsed.mappings || {}) }
+          };
+        } catch {
+          return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        }
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        } catch { /* ignore */ }
+      }
+
+      function writeConfigToModal() {
+        els.cfgUrl.value = config.baseUrl || "";
+        els.cfgKey.value = config.apiKey || "";
+        els.cfgPoll.value = config.pollSec || 15;
+        els.cfgStale.value = config.staleSec || 300;
+        els.cfgMode.value = config.mode || "simulate";
+        MAPPING_KEYS.forEach((k) => {
+          const input = $("map-" + k);
+          if (input) input.value = config.mappings[k] || "";
+        });
+      }
+
+      function readModalIntoConfig() {
+        config.baseUrl = (els.cfgUrl.value || "").trim().replace(/\/+$/, "");
+        config.apiKey = (els.cfgKey.value || "").trim();
+        config.pollSec = Math.max(5, Number(els.cfgPoll.value) || 15);
+        config.staleSec = Math.max(30, Number(els.cfgStale.value) || 300);
+        config.mode = els.cfgMode.value === "live" ? "live" : "simulate";
+        MAPPING_KEYS.forEach((k) => {
+          const input = $("map-" + k);
+          if (input) config.mappings[k] = input.value.trim();
+        });
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch { /* ignore */ }
+        document.body.removeChild(ta);
+      }
+
+      function getStatusColor(status) {
+        if (status === "ok") return "#22c55e";
+        if (status === "error" || status === "stale") return "#ef4444";
         return "#f59e0b";
       }
 
-      function dotClass(st) {
-        if (st === "ok") return "sensor-dot ok";
-        if (st === "error" || st === "stale") return "sensor-dot err";
-        return "sensor-dot warn";
+      function setDotClass(el, status) {
+        if (!el) return;
+        el.className = "sensor-dot " + (status === "ok" ? "ok" : (status === "error" || status === "stale" ? "err" : "warn"));
       }
 
-      function setConnBadge(kind, text) {
-        els.connBadge.className = "status-badge badge-" + kind;
-        els.connText.textContent = text;
+      function setConnBadge(kind, label) {
+        els.connBadge.className = "badge " + kind;
+        els.connText.textContent = label;
       }
 
-      function getDisplay(key, decimals = 1, unit = "") {
-        const st = sensorStatus[key] || (config.mode === "simulate" ? "ok" : "unmapped");
-        const val = state[key];
+      function getDisplayForKey(key, decimals, unit) {
         if (config.mode === "simulate") {
-          return { text: (typeof val === "number" && Number.isFinite(val)) ? val.toFixed(decimals) + unit : "??", status: "ok", val };
+          const v = state[key];
+          if (typeof v === "number" && Number.isFinite(v)) {
+            return { text: `${v.toFixed(decimals)}${unit}`, status: "ok", val: v };
+          }
+          return { text: "??", status: "unmapped", val: null };
         }
-        if (st === "error" || st === "stale") return { text: "Error", status: st, val: null };
-        if (st !== "ok" || typeof val !== "number" || !Number.isFinite(val)) return { text: "??", status: "unmapped", val: null };
-        return { text: val.toFixed(decimals) + unit, status: "ok", val };
+        const meta = sensorMeta[key];
+        if (!meta || meta.status === "unmapped") return { text: "??", status: "unmapped", val: null };
+        if (meta.status === "error" || meta.status === "stale") return { text: "Error", status: meta.status, val: null };
+        if (typeof meta.value === "number" && Number.isFinite(meta.value)) {
+          return { text: `${meta.value.toFixed(decimals)}${unit}`, status: "ok", val: meta.value };
+        }
+        return { text: "??", status: "unmapped", val: null };
       }
 
-      function tempToColor(t) {
-        const p = Math.min(1, Math.max(0, (t - 35) / 50));
-        if (p < 0.35) {
-          const k = p / 0.35;
-          return `rgb(${Math.round(56 + (34 - 56) * k)}, ${Math.round(189 + (197 - 189) * k)}, ${Math.round(248 + (94 - 248) * k)})`;
+      function computeTankEnergy(tTop, tMid, tLow) {
+        if (![tTop, tMid, tLow].every((v) => typeof v === "number" && Number.isFinite(v))) {
+          return { kwh: null, soc: null };
         }
-        if (p < 0.7) {
-          const k = (p - 0.35) / 0.35;
-          return `rgb(${Math.round(34 + (249 - 34) * k)}, ${Math.round(197 + (115 - 197) * k)}, ${Math.round(94 + (22 - 94) * k)})`;
-        }
-        const k = (p - 0.7) / 0.3;
-        return `rgb(${Math.round(249 + (239 - 249) * k)}, ${Math.round(115 + (68 - 115) * k)}, ${Math.round(22 + (68 - 22) * k)})`;
-      }
-
-      function calcTank(tTop, tMid, tLow) {
-        const dTop = Math.max(0, tTop - 35);
-        const dMid = Math.max(0, tMid - 35);
-        const dLow = Math.max(0, tLow - 35);
-        const avgDeltaT =
-          0.15 * dLow +
-          ((0.67 - 0.15) / 2) * (dLow + dMid) +
-          ((0.90 - 0.67) / 2) * (dMid + dTop) +
-          (1 - 0.90) * dTop;
-        const totalKwh = (4000 * 1.163 * avgDeltaT) / 1000;
-        const soc = Math.min(100, Math.max(0, (totalKwh / MAX_KWH) * 100));
-        return { totalKwh, soc };
+        const clamp = (x) => Math.max(0, x - T_MIN);
+        const h1 = 0.15, h2 = 0.67, h3 = 0.90;
+        const avg = (clamp(tLow) * h1) +
+                    (((clamp(tLow) + clamp(tMid)) / 2) * (h2 - h1)) +
+                    (((clamp(tMid) + clamp(tTop)) / 2) * (h3 - h2)) +
+                    (clamp(tTop) * (1 - h3));
+        const kwh = Math.max(0, TANK_LITERS * 0.001163 * avg);
+        const soc = Math.max(0, Math.min(100, (kwh / MAX_KWH) * 100));
+        return { kwh, soc };
       }
 
       function render() {
-        const dTop = getDisplay("tankTop", 0, " °C");
-        const dMid = getDisplay("tankMid", 0, " °C");
-        const dLow = getDisplay("tankLow", 0, " °C");
+        els.kpiKwhMax.textContent = `/ ${MAX_KWH.toFixed(1)} kWh`;
+
+        const dTop = getDisplayForKey("tankTop", 0, " °C");
+        const dMid = getDisplayForKey("tankMid", 0, " °C");
+        const dLow = getDisplayForKey("tankLow", 0, " °C");
 
         els.svgTTop.textContent = `Top: ${dTop.text}`;
         els.svgTMid.textContent = `Mid (2/3): ${dMid.text}`;
         els.svgTLow.textContent = `Low: ${dLow.text}`;
-        els.dotTankTop.setAttribute("fill", statusColor(dTop.status));
-        els.dotTankMid.setAttribute("fill", statusColor(dMid.status));
-        els.dotTankLow.setAttribute("fill", statusColor(dLow.status));
+        els.dotTTopSvg.setAttribute("fill", getStatusColor(dTop.status));
+        els.dotTMidSvg.setAttribute("fill", getStatusColor(dMid.status));
+        els.dotTLowSvg.setAttribute("fill", getStatusColor(dLow.status));
 
         const tankOk = dTop.status === "ok" && dMid.status === "ok" && dLow.status === "ok";
-        if (tankOk) {
-          const { totalKwh, soc } = calcTank(dTop.val, dMid.val, dLow.val);
-          els.tankBody.setAttribute("fill", "url(#tankGrad)");
-          els.gradTop.setAttribute("stop-color", tempToColor(dTop.val));
-          els.gradMid.setAttribute("stop-color", tempToColor(dMid.val));
-          els.gradLow.setAttribute("stop-color", tempToColor(dLow.val));
-          els.kpiKwh.textContent = totalKwh.toFixed(1) + " kWh";
-          els.kpiSoc.textContent = Math.round(soc) + "% SoC";
-          els.svgTankKwh.textContent = totalKwh.toFixed(1) + " kWh";
-          els.svgTankSoc.textContent = "SoC: " + Math.round(soc) + "%";
+        const { kwh, soc } = tankOk ? computeTankEnergy(dTop.val, dMid.val, dLow.val) : { kwh: null, soc: null };
+
+        if (tankOk && kwh !== null) {
+          els.kpiKwh.textContent = `${kwh.toFixed(1)} kWh`;
+          els.kpiKwh.style.color = "#f8fafc";
+          els.kpiSoc.textContent = `${Math.round(soc)}% SoC`;
+          els.svgTankKwh.textContent = `${kwh.toFixed(1)} kWh`;
+          els.svgTankKwh.setAttribute("fill", "#ffffff");
+          els.svgTankSoc.textContent = `SoC: ${Math.round(soc)}%`;
+          els.gradStopTop.setAttribute("stop-color", dTop.val >= 65 ? "#ef4444" : (dTop.val >= 45 ? "#f59e0b" : "#3b82f6"));
+          els.gradStopMid.setAttribute("stop-color", dMid.val >= 60 ? "#f97316" : (dMid.val >= 40 ? "#eab308" : "#0ea5e9"));
+          els.gradStopLow.setAttribute("stop-color", dLow.val >= 55 ? "#f59e0b" : "#10b981");
         } else {
-          const anyErr = [dTop.status, dMid.status, dLow.status].some((s) => s === "error" || s === "stale");
-          const label = anyErr ? "Error" : "??";
-          els.tankBody.setAttribute("fill", "url(#tankGradGray)");
+          const isErr = [dTop.status, dMid.status, dLow.status].some((s) => s === "error" || s === "stale");
+          const label = isErr ? "Error" : "??";
+          const col = isErr ? "#fca5a5" : "#fde68a";
           els.kpiKwh.textContent = label;
-          els.kpiSoc.textContent = "SoC: " + label;
+          els.kpiKwh.style.color = col;
+          els.kpiSoc.textContent = label;
           els.svgTankKwh.textContent = label;
-          els.svgTankSoc.textContent = "SoC: " + label;
+          els.svgTankKwh.setAttribute("fill", col);
+          els.svgTankSoc.textContent = isErr ? "Sensor error" : "Unmapped";
+          els.gradStopTop.setAttribute("stop-color", "#334155");
+          els.gradStopMid.setAttribute("stop-color", "#1e293b");
+          els.gradStopLow.setAttribute("stop-color", "#0f172a");
         }
 
-        // Boiler / Net kW
-        const netSt = sensorStatus.boilerNetKw || (config.mode === "simulate" ? "ok" : "unmapped");
-        const netVal = state.netKw;
-        const netOk = (config.mode === "simulate" || netSt === "ok") && typeof netVal === "number" && Number.isFinite(netVal);
-        if (netOk) {
-          const sign = netVal >= 0 ? "+" : "";
-          els.kpiKw.textContent = `${sign}${netVal.toFixed(1)} kW`;
-          els.boilerNetTxt.textContent = `Net: ${sign}${netVal.toFixed(1)} kW`;
-          const firing = netVal > 3;
-          els.kpiKwSub.textContent = firing ? "Charging" : (netVal < -0.5 ? "Discharging" : "Balanced");
+        // Boiler Net kW
+        let kwVal = null;
+        let kwStatus = "unmapped";
+        if (config.mode === "simulate") {
+          kwVal = state.netKw;
+          kwStatus = "ok";
+        } else if (config.mappings.boilerNetKw) {
+          const dKw = getDisplayForKey("boilerNetKw", 1, "");
+          kwVal = dKw.val;
+          kwStatus = dKw.status;
+        } else if (lastKwhSample && lastKwhSample.rateKw !== null) {
+          kwVal = lastKwhSample.rateKw;
+          kwStatus = "ok";
+        }
+
+        if (kwStatus === "ok" && kwVal !== null) {
+          const sign = kwVal >= 0 ? "+" : "";
+          els.kpiKw.textContent = `${sign}${kwVal.toFixed(1)} kW`;
+          els.kpiKw.style.color = kwVal > 0.5 ? "#fb923c" : (kwVal < -0.5 ? "#38bdf8" : "#cbd5e1");
+          els.kpiKwMode.textContent = kwVal > 0.5 ? "Charging" : (kwVal < -0.5 ? "Discharging" : "Standby");
+          els.svgBoilerKw.textContent = `Net: ${sign}${kwVal.toFixed(1)} kW`;
+          const firing = kwVal > 1.0;
           els.boilerStatusTxt.textContent = firing ? "FIRING" : "STANDBY";
           els.boilerStatusBg.setAttribute("fill", firing ? "#7c2d12" : "#1e293b");
           els.boilerStatusBg.setAttribute("stroke", firing ? "#f97316" : "#475569");
-          els.boilerFlame.setAttribute("fill", firing ? "#f97316" : "#475569");
-          els.boilerFlame.setAttribute("opacity", firing ? "0.95" : "0.3");
-          els.flowChargeHot.classList.toggle("active", firing);
-          els.flowChargeCold.classList.toggle("active", firing);
+          els.boilerFlame.setAttribute("fill", firing ? "#f97316" : "#334155");
+          els.flowCharge.setAttribute("class", firing ? "flow-arrow active-fast" : "flow-arrow stopped");
+          els.flowReturn.setAttribute("class", firing ? "flow-arrow active-fast" : "flow-arrow stopped");
         } else {
-          const lbl = (netSt === "error" || netSt === "stale") ? "Error" : "??";
+          const lbl = kwStatus === "error" || kwStatus === "stale" ? "Error" : "??";
           els.kpiKw.textContent = lbl;
-          els.kpiKwSub.textContent = "—";
-          els.boilerNetTxt.textContent = `Net: ${lbl}`;
-          els.boilerStatusTxt.textContent = "NO DATA";
-          els.boilerFlame.setAttribute("fill", "#475569");
-          els.boilerFlame.setAttribute("opacity", "0.2");
-          els.flowChargeHot.classList.remove("active");
-          els.flowChargeCold.classList.remove("active");
+          els.kpiKw.style.color = kwStatus === "error" || kwStatus === "stale" ? "#fca5a5" : "#fde68a";
+          els.kpiKwMode.textContent = "—";
+          els.svgBoilerKw.textContent = `Net: ${lbl}`;
+          els.boilerStatusTxt.textContent = "OFFLINE";
+          els.boilerStatusBg.setAttribute("fill", "#1e293b");
+          els.boilerFlame.setAttribute("fill", "#334155");
+          els.flowCharge.setAttribute("class", "flow-arrow stopped");
+          els.flowReturn.setAttribute("class", "flow-arrow stopped");
         }
 
-        // DHW dual probes + optional tank body temp
-        const dDhwIn = getDisplay("dhwIn", 1, " °C");
-        const dDhwOut = getDisplay("dhwOut", 1, " °C");
-        const dDhwTank = getDisplay("dhwTank", 0, " °C");
+        // DHW Input, Output, Tank
+        const dDhwIn = getDisplayForKey("dhwIn", 1, " °C");
+        const dDhwOut = getDisplayForKey("dhwOut", 1, " °C");
+        const dDhw = getDisplayForKey("dhwTank", 0, " °C");
 
         els.svgDhwIn.textContent = `In: ${dDhwIn.text}`;
-        els.svgDhwIn.setAttribute("fill", dDhwIn.status === "ok" ? "#fde68a" : statusColor(dDhwIn.status));
-        els.dotDhwInSvg.setAttribute("fill", statusColor(dDhwIn.status));
+        els.svgDhwIn.setAttribute("fill", dDhwIn.status === "ok" ? "#fde68a" : getStatusColor(dDhwIn.status));
+        els.dotDhwInSvg.setAttribute("fill", getStatusColor(dDhwIn.status));
 
         els.svgDhwOut.textContent = `Out: ${dDhwOut.text}`;
-        els.svgDhwOut.setAttribute("fill", dDhwOut.status === "ok" ? "#fecaca" : statusColor(dDhwOut.status));
-        els.dotDhwOutSvg.setAttribute("fill", statusColor(dDhwOut.status));
+        els.svgDhwOut.setAttribute("fill", dDhwOut.status === "ok" ? "#fecaca" : getStatusColor(dDhwOut.status));
+        els.dotDhwOutSvg.setAttribute("fill", getStatusColor(dDhwOut.status));
 
-        els.svgDhwTemp.textContent = dDhwTank.text;
-        els.svgDhwTemp.setAttribute("fill", dDhwTank.status === "ok" ? "#ffffff" : statusColor(dDhwTank.status));
-        els.svgDhwSub.textContent = dDhwTank.status === "ok" ? "Preheated" : (dDhwTank.status === "error" || dDhwTank.status === "stale" ? "Error" : "No sensor");
+        els.svgDhwTemp.textContent = dDhw.text;
+        els.svgDhwTemp.setAttribute("fill", dDhw.status === "ok" ? "#ffffff" : getStatusColor(dDhw.status));
+        els.svgDhwSub.textContent = dDhw.status === "ok" ? "Preheated" : (dDhw.status === "error" || dDhw.status === "stale" ? "Error" : "No sensor");
 
-        // Floor heating
-        const dSup = getDisplay("floorSupply", 1, " °C");
-        const dRet = getDisplay("floorReturn", 1, " °C");
+        // Floor Heating
+        const dSup = getDisplayForKey("floorSupply", 1, " °C");
+        const dRet = getDisplayForKey("floorReturn", 1, " °C");
         els.svgUfhSupply.textContent = dSup.text;
-        els.svgUfhSupply.setAttribute("fill", dSup.status === "ok" ? "#ffffff" : statusColor(dSup.status));
         els.svgUfhReturn.textContent = dRet.text;
-        els.svgUfhReturn.setAttribute("fill", dRet.status === "ok" ? "#ffffff" : statusColor(dRet.status));
+
+        // Outdoor & Zones
+        const dOut = getDisplayForKey("outdoor", 1, " °C");
+        els.kpiOutdoor.textContent = dOut.text;
+        els.kpiOutdoor.style.color = dOut.status === "ok" ? "#38bdf8" : getStatusColor(dOut.status);
+        $("z-outdoor").textContent = dOut.text;
+        $("z-outdoor").style.color = dOut.status === "ok" ? "#38bdf8" : getStatusColor(dOut.status);
+        setDotClass($("dot-outdoor"), dOut.status);
+
+        const zoneKeys = ["living", "bath", "bed", "boilerRoom", "garage", "pantry"];
+        zoneKeys.forEach((k) => {
+          const d = getDisplayForKey(k, 1, " °C");
+          const el = $("z-" + k);
+          if (el) {
+            el.textContent = d.text;
+            el.style.color = d.status === "ok" ? "#f8fafc" : getStatusColor(d.status);
+          }
+          setDotClass($("dot-" + k), d.status);
+        });
+
+        const indoorKeys = ["living", "bath", "bed", "boilerRoom"];
+        const okIndoor = indoorKeys.map((k) => getDisplayForKey(k, 1, "")).filter((d) => d.status === "ok" && d.val !== null);
+        if (okIndoor.length > 0) {
+          const avg = okIndoor.reduce((s, d) => s + d.val, 0) / okIndoor.length;
+          els.kpiIndoor.textContent = `${avg.toFixed(1)} °C`;
+          els.kpiIndoor.style.color = "#f8fafc";
+          els.kpiIndoorSub.textContent = `${okIndoor.length}/4 zones`;
+        } else {
+          els.kpiIndoor.textContent = config.mode === "live" ? "??" : "21.7 °C";
+          els.kpiIndoor.style.color = "#fde68a";
+          els.kpiIndoorSub.textContent = "0/4 zones";
+        }
 
         // eWind LTR-4
-        const dOut = getDisplay("outdoor", 1, " °C");
-        const dESup = getDisplay("ewindSupply", 1, " °C");
-        const dEExt = getDisplay("ewindExtract", 1, " °C");
-        const dEExh = getDisplay("ewindExhaust", 1, " °C");
-        els.kpiOut.textContent = dOut.text;
+        const dESup = getDisplayForKey("ewindSupply", 1, " °C");
+        const dEExt = getDisplayForKey("ewindExtract", 1, " °C");
+        const dEExh = getDisplayForKey("ewindExhaust", 1, " °C");
         els.svgEwindOut.textContent = dOut.text;
         els.svgEwindSup.textContent = dESup.text;
         els.svgEwindExt.textContent = dEExt.text;
         els.svgEwindExh.textContent = dEExh.text;
-        if (dOut.status === "ok" && dESup.status === "ok" && dEExt.status === "ok" && (dEExt.val - dOut.val) > 1) {
-          const eff = Math.min(99, Math.max(0, Math.round(((dESup.val - dOut.val) / (dEExt.val - dOut.val)) * 100)));
-          els.svgEwindEff.textContent = `Eff: ${eff}%`;
+        if (dOut.status === "ok" && dESup.status === "ok" && dEExt.status === "ok" && Math.abs(dEExt.val - dOut.val) > 0.5) {
+          const eff = Math.max(0, Math.min(100, ((dESup.val - dOut.val) / (dEExt.val - dOut.val)) * 100));
+          els.svgEwindEff.textContent = `Eff: ${Math.round(eff)}%`;
         } else {
           els.svgEwindEff.textContent = "Eff: ??";
         }
 
-        // Bottom strip zones + avg indoor
-        const indoorKeys = ["living", "bath", "bed", "boilerRoom"];
-        let sumIn = 0, cntIn = 0;
-        indoorKeys.forEach((k) => {
-          const d = getDisplay(k, 1, " °C");
-          $("z-" + k).textContent = d.text;
-          $("dot-" + k).className = dotClass(d.status);
-          if (d.status === "ok") { sumIn += d.val; cntIn++; }
-        });
-        els.kpiInAvg.textContent = cntIn > 0 ? (sumIn / cntIn).toFixed(1) + " °C" : "??";
-        els.kpiInSub.textContent = `${cntIn}/4 zones`;
-
-        ["garage", "pantry", "outdoor"].forEach((k) => {
-          const d = getDisplay(k, 1, " °C");
-          $("z-" + k).textContent = d.text;
-          $("dot-" + k).className = dotClass(d.status);
-        });
-
         // Modal status dots
         MAPPING_KEYS.forEach((k) => {
-          const md = $("mdot-" + k);
-          if (md) md.className = dotClass(sensorStatus[k] || (config.mode === "simulate" ? "ok" : "unmapped"));
+          const dot = $("mdot-" + k);
+          if (!dot) return;
+          if (config.mode === "simulate") {
+            setDotClass(dot, "ok");
+          } else {
+            const m = sensorMeta[k];
+            setDotClass(dot, m ? m.status : "unmapped");
+          }
         });
       }
 
       async function homeyFetch(path) {
-        const base = config.baseUrl.replace(/\/+$/, "");
-        const res = await fetch(`${base}${path}`, {
+        const res = await fetch(`${config.baseUrl}${path}`, {
           headers: { Authorization: `Bearer ${config.apiKey}` }
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
         return res.json();
       }
 
       async function pollHomey() {
-        if (config.mode !== "live") return;
+        if (config.mode !== "live") {
+          setConnBadge("simulated", "Simulate");
+          render();
+          return;
+        }
         if (!config.baseUrl || !config.apiKey) {
-          MAPPING_KEYS.forEach((k) => { sensorStatus[k] = "unmapped"; state[k] = null; });
-          state.netKw = null;
+          MAPPING_KEYS.forEach((k) => { sensorMeta[k] = { status: "unmapped", value: null, ts: null }; });
           setConnBadge("error", "Error");
           render();
           return;
@@ -1423,180 +1503,156 @@
             homeyFetch("/api/manager/logic/variable").catch(() => ({}))
           ]);
 
-          const now = Date.now();
-          const staleMs = (Number(config.staleSec) || 300) * 1000;
+          const devMap = devices || {};
           const varByName = {};
           Object.values(vars || {}).forEach((v) => { if (v && v.name) varByName[v.name] = v; });
 
-          let okCount = 0, mappedCount = 0, errCount = 0;
+          const now = Date.now();
+          let mappedCount = 0;
+          let okCount = 0;
+          let errCount = 0;
 
-          MAPPING_KEYS.forEach((key) => {
-            const ref = (config.mappings[key] || "").trim();
+          MAPPING_KEYS.forEach((k) => {
+            const ref = (config.mappings[k] || "").trim();
             if (!ref) {
-              sensorStatus[key] = "unmapped";
-              state[key] = null;
+              sensorMeta[k] = { status: "unmapped", value: null, ts: null };
               return;
             }
             mappedCount++;
             if (ref.includes(":")) {
               const [devId, capId] = ref.split(":");
-              const dev = devices[devId];
-              const capObj = dev && dev.capabilitiesObj && dev.capabilitiesObj[capId];
-              if (!capObj || typeof capObj.value !== "number" || !Number.isFinite(capObj.value)) {
-                sensorStatus[key] = "error";
-                state[key] = null;
+              const dev = devMap[devId];
+              const cap = dev && dev.capabilitiesObj ? dev.capabilitiesObj[capId] : null;
+              if (!cap || typeof cap.value !== "number") {
+                sensorMeta[k] = { status: "error", value: null, ts: null };
                 errCount++;
                 return;
               }
-              const lastUpdated = capObj.lastUpdated ? new Date(capObj.lastUpdated).getTime() : 0;
-              if (lastUpdated && (now - lastUpdated) > staleMs) {
-                sensorStatus[key] = "stale";
-                state[key] = null;
-                errCount++;
-                return;
-              }
-              state[key] = capObj.value;
-              sensorStatus[key] = "ok";
-              okCount++;
+              const lastUpd = cap.lastUpdated ? new Date(cap.lastUpdated).getTime() : now;
+              const isStale = (now - lastUpd) > (config.staleSec * 1000);
+              sensorMeta[k] = { status: isStale ? "stale" : "ok", value: cap.value, ts: lastUpd };
+              if (isStale) errCount++; else okCount++;
             } else {
               const v = varByName[ref];
-              if (!v || typeof v.value !== "number" || !Number.isFinite(v.value)) {
-                sensorStatus[key] = "error";
-                state[key] = null;
+              if (!v || typeof v.value !== "number") {
+                sensorMeta[k] = { status: "error", value: null, ts: null };
                 errCount++;
                 return;
               }
-              state[key] = v.value;
-              sensorStatus[key] = "ok";
+              sensorMeta[k] = { status: "ok", value: v.value, ts: now };
               okCount++;
             }
           });
 
-          // Boiler Net kW: mapped value OR auto-calculated from rolling Tank kWh delta
-          if ((config.mappings.boilerNetKw || "").trim()) {
-            state.netKw = sensorStatus.boilerNetKw === "ok" ? state.boilerNetKw : null;
-          } else if (sensorStatus.tankTop === "ok" && sensorStatus.tankMid === "ok" && sensorStatus.tankLow === "ok") {
-            const { totalKwh } = calcTank(state.tankTop, state.tankMid, state.tankLow);
-            if (lastKwhSample && (now - lastKwhSample.ts) >= 5000) {
-              const dtHours = (now - lastKwhSample.ts) / 3600000;
-              state.netKw = (totalKwh - lastKwhSample.kwh) / dtHours;
-              sensorStatus.boilerNetKw = "ok";
-            } else {
-              state.netKw = 0;
-              sensorStatus.boilerNetKw = "ok";
+          // Auto ΔkWh rate if boilerNetKw blank
+          const tTop = sensorMeta.tankTop;
+          const tMid = sensorMeta.tankMid;
+          const tLow = sensorMeta.tankLow;
+          if (tTop && tTop.status === "ok" && tMid && tMid.status === "ok" && tLow && tLow.status === "ok") {
+            const { kwh } = computeTankEnergy(tTop.value, tMid.value, tLow.value);
+            if (kwh !== null) {
+              let rateKw = lastKwhSample ? lastKwhSample.rateKw : 0;
+              if (lastKwhSample && (now - lastKwhSample.ts) >= 5000) {
+                const dtHours = (now - lastKwhSample.ts) / 3600000;
+                rateKw = (kwh - lastKwhSample.kwh) / dtHours;
+              }
+              lastKwhSample = { kwh, ts: now, rateKw };
             }
-            lastKwhSample = { ts: now, kwh: totalKwh };
-          } else {
-            state.netKw = null;
-            sensorStatus.boilerNetKw = "unmapped";
           }
 
-          if (mappedCount === 0) setConnBadge("partial", "Partial");
-          else if (errCount > 0 && okCount === 0) setConnBadge("error", "Error");
-          else if (errCount > 0 || okCount < mappedCount) setConnBadge("partial", "Partial");
-          else setConnBadge("live", "Live");
-
+          if (mappedCount === 0 || okCount === 0) {
+            setConnBadge("error", mappedCount === 0 ? "Unmapped" : "Error");
+          } else if (errCount > 0 || okCount < mappedCount) {
+            setConnBadge("partial", "Partial");
+          } else {
+            setConnBadge("live", "Live");
+          }
+          render();
         } catch (err) {
           MAPPING_KEYS.forEach((k) => {
-            if ((config.mappings[k] || "").trim()) sensorStatus[k] = "error";
-            else sensorStatus[k] = "unmapped";
-            state[k] = null;
+            if (config.mappings[k]) sensorMeta[k] = { status: "error", value: null, ts: null };
           });
-          state.netKw = null;
           setConnBadge("error", "Error");
+          render();
         }
-        render();
-      }
-
-      function applySimulateInputs() {
-        state.netKw = Number(els.ctrlNetKw.value);
-        state.tankTop = Number(els.ctrlTTop.value);
-        state.tankMid = Number(els.ctrlTMid.value);
-        state.tankLow = Number(els.ctrlTLow.value);
-        state.outdoor = Number(els.ctrlOut.value);
-        state.dhwIn = Number(els.ctrlDhwIn.value);
-        state.dhwOut = Number(els.ctrlDhwOut.value);
-
-        state.dhwTank = Math.max(38, Math.min(state.tankTop - 7, 63));
-        state.floorSupply = Math.max(24, Math.min(43, 35.0 - state.outdoor * 0.45));
-        state.floorReturn = Math.max(20, state.floorSupply - 5.0);
-        state.ewindSupply = Math.min(20.5, Math.max(14, state.outdoor + 0.86 * (state.ewindExtract - state.outdoor)));
-        state.ewindExhaust = Math.max(-2, state.outdoor + 3.4);
-
-        els.valNetKw.textContent = `${state.netKw >= 0 ? "+" : ""}${state.netKw.toFixed(1)} kW`;
-        els.valTTop.textContent = `${state.tankTop} °C`;
-        els.valTMid.textContent = `${state.tankMid} °C`;
-        els.valTLow.textContent = `${state.tankLow} °C`;
-        els.valOut.textContent = `${state.outdoor.toFixed(1)} °C`;
-        els.valDhwIn.textContent = `${state.dhwIn.toFixed(1)} °C`;
-        els.valDhwOut.textContent = `${state.dhwOut.toFixed(1)} °C`;
-
-        MAPPING_KEYS.forEach((k) => { sensorStatus[k] = "ok"; });
-        setConnBadge("simulate", "Simulate");
-        render();
       }
 
       function restartPolling() {
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-        if (config.mode === "simulate") {
-          state = { ...SIM_DEFAULTS };
-          applySimulateInputs();
-        } else {
-          state = {};
-          MAPPING_KEYS.forEach((k) => { sensorStatus[k] = (config.mappings[k] || "").trim() ? "error" : "unmapped"; });
-          state.netKw = null;
-          setConnBadge("partial", "Connecting...");
-          render();
+        if (config.mode === "live") {
           pollHomey();
-          pollTimer = setInterval(pollHomey, Math.max(5, Number(config.pollSec) || 15) * 1000);
+          pollTimer = setInterval(pollHomey, config.pollSec * 1000);
+        } else {
+          setConnBadge("simulated", "Simulate");
+          render();
         }
       }
 
-      function populateModal() {
-        els.cfgUrl.value = config.baseUrl;
-        els.cfgKey.value = config.apiKey;
-        els.cfgPoll.value = config.pollSec;
-        els.cfgStale.value = config.staleSec;
-        els.cfgMode.value = config.mode;
-        MAPPING_KEYS.forEach((k) => {
-          const inp = $("map-" + k);
-          if (inp) inp.value = config.mappings[k] || "";
-        });
-      }
+      function renderDiscoveredList() {
+        const q = (els.idFilter.value || "").trim().toLowerCase();
+        els.discoveredIds.innerHTML = "";
+        const filtered = q
+          ? discoveredCache.filter((it) => it.label.toLowerCase().includes(q) || it.id.toLowerCase().includes(q))
+          : discoveredCache;
 
-      function readModalIntoConfig() {
-        config.baseUrl = els.cfgUrl.value.trim();
-        config.apiKey = els.cfgKey.value.trim();
-        config.pollSec = Math.max(5, Number(els.cfgPoll.value) || 15);
-        config.staleSec = Math.max(30, Number(els.cfgStale.value) || 300);
-        config.mode = els.cfgMode.value;
-        MAPPING_KEYS.forEach((k) => {
-          const inp = $("map-" + k);
-          if (inp) config.mappings[k] = inp.value.trim();
-        });
-      }
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "id-empty";
+          empty.textContent = discoveredCache.length === 0
+            ? "No temperature/power capabilities or numeric Logic variables loaded yet."
+            : "No matching devices or IDs for that filter.";
+          els.discoveredIds.appendChild(empty);
+          return;
+        }
 
-      function copyText(text) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch {}
-        document.body.removeChild(ta);
+        filtered.forEach((it) => {
+          const row = document.createElement("div");
+          row.className = "id-item";
+
+          const left = document.createElement("div");
+          left.className = "id-item-left";
+          left.textContent = it.label;
+
+          const right = document.createElement("div");
+          right.className = "id-item-right";
+
+          const idCode = document.createElement("code");
+          idCode.textContent = it.id;
+
+          const badge = document.createElement("span");
+          badge.className = "copied-badge";
+          badge.textContent = "Copied!";
+          badge.style.display = "none";
+
+          right.appendChild(idCode);
+          right.appendChild(badge);
+          row.appendChild(left);
+          row.appendChild(right);
+
+          row.addEventListener("click", () => {
+            copyText(it.id);
+            badge.style.display = "inline-block";
+            els.testStatus.className = "test-status txt-ok";
+            els.testStatus.textContent = `Copied to clipboard: ${it.id}`;
+            setTimeout(() => { badge.style.display = "none"; }, 1400);
+          });
+
+          els.discoveredIds.appendChild(row);
+        });
       }
 
       async function testConnection() {
         readModalIntoConfig();
         els.testStatus.className = "test-status txt-warn";
-        els.testStatus.textContent = "Testing connection...";
-        els.discoveredIds.classList.remove("open");
-        els.discoveredIds.innerHTML = "";
+        els.testStatus.textContent = "Testing connection to Homey Pro...";
+        discoveredCache = [];
+        els.idFilter.value = "";
+        els.discoveredIds.innerHTML = `<div class="id-empty">Loading devices and Logic variables...</div>`;
 
         if (!config.baseUrl || !config.apiKey) {
           els.testStatus.className = "test-status txt-err";
           els.testStatus.textContent = "Please enter both Homey Pro URL and API Key.";
+          els.discoveredIds.innerHTML = `<div class="id-empty">Enter your Homey Pro URL and API Key above, then click Test Connection.</div>`;
           return;
         }
 
@@ -1611,112 +1667,137 @@
             const caps = dev.capabilitiesObj || {};
             Object.entries(caps).forEach(([capId, cap]) => {
               if (capId.includes("temperature") || capId.includes("power")) {
-                const val = (typeof cap.value === "number") ? cap.value.toFixed(1) : String(cap.value);
-                items.push({ label: `${dev.name} (${val})`, id: `${dev.id}:${capId}` });
+                const val = typeof cap.value === "number" ? cap.value.toFixed(1) : String(cap.value);
+                items.push({ label: `${dev.name} — ${cap.title || capId} (${val})`, id: `${dev.id}:${capId}` });
               }
             });
           });
           Object.values(vars || {}).forEach((v) => {
             if (v && v.name && v.type === "number") {
-              items.push({ label: `Logic Var: ${v.name} (${v.value})`, id: v.name });
+              items.push({ label: `Logic Variable: ${v.name} (${v.value})`, id: v.name });
             }
           });
 
+          discoveredCache = items;
           els.testStatus.className = "test-status txt-ok";
           els.testStatus.textContent = `Connected! Found ${items.length} temperature/power capabilities & numeric Logic vars. Click any row to copy ID.`;
-
-          items.forEach((it) => {
-            const row = document.createElement("div");
-            row.className = "id-item";
-            row.innerHTML = `<span>${it.label}</span><code>${it.id}</code>`;
-            row.addEventListener("click", () => {
-              copyText(it.id);
-              els.testStatus.className = "test-status txt-ok";
-              els.testStatus.textContent = `Copied: ${it.id}`;
-            });
-            els.discoveredIds.appendChild(row);
-          });
-          if (items.length > 0) els.discoveredIds.classList.add("open");
+          renderDiscoveredList();
         } catch (err) {
           els.testStatus.className = "test-status txt-err";
           els.testStatus.textContent = `Connection failed: ${err.message}`;
+          els.discoveredIds.innerHTML = `<div class="id-empty" style="color:#fca5a5;">Connection failed: ${err.message}</div>`;
         }
       }
 
-      // Tooltips
-      const statusLine = (label, key, dec, unit) => {
-        const d = getDisplay(key, dec, unit);
-        return `<strong>${label}:</strong> <span style="color:${statusColor(d.status)}">${d.text}</span>`;
-      };
+      function applySimulateInputs() {
+        config.mode = "simulate";
+        state.netKw = Number(els.ctrlNetKw.value);
+        state.tankTop = Number(els.ctrlTTop.value);
+        state.tankMid = Number(els.ctrlTMid.value);
+        state.tankLow = Number(els.ctrlTLow.value);
+        state.outdoor = Number(els.ctrlOut.value);
+        state.dhwIn = Number(els.ctrlDhwIn.value);
+        state.dhwOut = Number(els.ctrlDhwOut.value);
+        state.dhwTank = Math.max(38, Math.min(state.tankTop - 7, 63));
+        state.floorSupply = Math.max(24, Math.min(43, 35.0 - state.outdoor * 0.45));
+        state.floorReturn = state.floorSupply - 5.0;
 
-      const TIPS = {
+        els.valNetKw.textContent = `${state.netKw >= 0 ? "+" : ""}${state.netKw.toFixed(1)} kW`;
+        els.valTTop.textContent = `${state.tankTop} °C`;
+        els.valTMid.textContent = `${state.tankMid} °C`;
+        els.valTLow.textContent = `${state.tankLow} °C`;
+        els.valOut.textContent = `${state.outdoor.toFixed(1)} °C`;
+        els.valDhwIn.textContent = `${state.dhwIn.toFixed(1)} °C`;
+        els.valDhwOut.textContent = `${state.dhwOut.toFixed(1)} °C`;
+
+        setConnBadge("simulated", "Simulate");
+        render();
+      }
+
+      // Tooltips
+      function statusLine(label, key, dec, unit) {
+        const d = getDisplayForKey(key, dec, unit);
+        return `<strong>${label}:</strong> <span style="color:${d.status === "ok" ? "#e2e8f0" : getStatusColor(d.status)}">${d.text}</span>`;
+      }
+
+      const TOOLTIPS = {
         boiler: {
-          title: "Atmos DC 32S Boiler",
-          source: "Wood-Gasification • Net kW > +3 kW = FIRING",
-          getBody: () => `<strong>Status:</strong> ${els.boilerStatusTxt.textContent}<br>${els.boilerNetTxt.textContent}`
+          title: "Atmos DC 32S",
+          source: "Wood-Gasification Boiler",
+          body: () => `${statusLine("Net Power", "boilerNetKw", 1, " kW")}`
         },
         laddomat: {
           title: "Laddomat 22",
-          source: "Passive / Analog Mechanical Control",
-          getBody: () => "Analog dial thermometers only — no Homey sensors."
+          source: "Loading Unit",
+          body: () => "Maintains boiler return temperature during charging."
         },
         tank: {
-          title: "Regulus PS2F 4000 L Tank",
-          source: "3× DS18B20 (h = 0.90 / 0.67 / 0.15)",
-          getBody: () => `${statusLine("Top", "tankTop", 1, " °C")}<br>${statusLine("Mid (2/3)", "tankMid", 1, " °C")}<br>${statusLine("Low", "tankLow", 1, " °C")}<br><strong>Energy:</strong> ${els.kpiKwh.textContent} (${els.kpiSoc.textContent})`
+          title: "Regulus PS2F 4000 L",
+          source: "3× DS18B20 Probes",
+          body: () => `${statusLine("Top (0.90)", "tankTop", 1, " °C")}<br>${statusLine("Mid (0.67)", "tankMid", 1, " °C")}<br>${statusLine("Low (0.15)", "tankLow", 1, " °C")}`
         },
         dhw: {
           title: "DHW Preheat Coil & Tank",
-          source: "Dual Pipe Probes + Optional Tank Temp",
-          getBody: () => `${statusLine("DHW Input", "dhwIn", 1, " °C")}<br>${statusLine("DHW Output", "dhwOut", 1, " °C")}<br>${statusLine("DHW Tank", "dhwTank", 1, " °C")}`
+          source: "Dual Pipe Probes",
+          body: () => `${statusLine("DHW Input", "dhwIn", 1, " °C")}<br>${statusLine("DHW Output", "dhwOut", 1, " °C")}<br>${statusLine("DHW Tank", "dhwTank", 1, " °C")}`
         },
         esbe: {
           title: "ESBE Mixing Valve",
-          source: "Space Heating Supply Mixing",
-          getBody: () => statusLine("Supply", "floorSupply", 1, " °C")
+          source: "Space Heating Loop",
+          body: () => "Blends tank supply and floor return water."
         },
         wilo: {
           title: "Wilo-Yonos PICO plus",
-          source: "Variable-Speed Circulation Pump",
-          getBody: () => `${statusLine("Supply", "floorSupply", 1, " °C")}<br>${statusLine("Return", "floorReturn", 1, " °C")}`
+          source: "Circulation Pump",
+          body: () => "Drives Underfloor Heating manifold."
         },
-        uponor: {
-          title: "Uponor Smatrix Manifold",
+        ufh: {
+          title: "Uponor Smatrix",
           source: "Underfloor Heating",
-          getBody: () => `${statusLine("Supply", "floorSupply", 1, " °C")}<br>${statusLine("Return", "floorReturn", 1, " °C")}`
+          body: () => `${statusLine("Supply", "floorSupply", 1, " °C")}<br>${statusLine("Return", "floorReturn", 1, " °C")}`
         },
         ewind: {
-          title: "eWind LTR-4 Ventilation",
-          source: "Balanced Heat Recovery",
-          getBody: () => `${statusLine("Outdoor", "outdoor", 1, " °C")}<br>${statusLine("Supply", "ewindSupply", 1, " °C")}<br>${statusLine("Extract", "ewindExtract", 1, " °C")}<br>${statusLine("Exhaust", "ewindExhaust", 1, " °C")}`
+          title: "eWind LTR-4",
+          source: "Balanced Ventilation",
+          body: () => `${statusLine("Supply", "ewindSupply", 1, " °C")}<br>${statusLine("Extract", "ewindExtract", 1, " °C")}<br>${statusLine("Exhaust", "ewindExhaust", 1, " °C")}`
         }
       };
 
-      document.querySelectorAll(".hover-target").forEach((el) => {
-        const show = (ev) => {
-          const tip = TIPS[el.dataset.tip];
-          if (!tip) return;
-          els.tipTitle.textContent = tip.title;
-          els.tipSource.textContent = tip.source;
-          els.tipBody.innerHTML = tip.getBody();
-          els.tooltip.style.display = "block";
-          const x = Math.min(window.innerWidth - 270, (ev.clientX || 200) + 14);
-          const y = Math.min(window.innerHeight - 140, (ev.clientY || 200) + 14);
-          els.tooltip.style.left = Math.max(8, x) + "px";
-          els.tooltip.style.top = Math.max(8, y) + "px";
-        };
-        el.addEventListener("mouseenter", show);
-        el.addEventListener("mousemove", show);
-        el.addEventListener("click", show);
-        el.addEventListener("mouseleave", () => { els.tooltip.style.display = "none"; });
+      document.querySelectorAll(".comp-node").forEach((node) => {
+        node.addEventListener("mousemove", (e) => {
+          const info = TOOLTIPS[node.dataset.tt];
+          if (!info) return;
+          els.ttTitle.textContent = info.title;
+          els.ttSource.textContent = info.source;
+          els.ttBody.innerHTML = info.body();
+          els.tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
+          els.tooltip.style.top = `${Math.min(window.innerHeight - 140, e.clientY + 14)}px`;
+          els.tooltip.classList.add("show");
+        });
+        node.addEventListener("mouseleave", () => els.tooltip.classList.remove("show"));
       });
 
       // Events
-      els.btnSim.addEventListener("click", () => els.simDrawer.classList.toggle("open"));
-      els.btnCloseSim.addEventListener("click", () => els.simDrawer.classList.remove("open"));
-      els.btnApi.addEventListener("click", () => { populateModal(); els.apiModal.classList.add("open"); });
+      els.btnOpenApi.addEventListener("click", () => {
+        writeConfigToModal();
+        els.apiModal.classList.add("open");
+      });
       els.btnCloseApi.addEventListener("click", () => els.apiModal.classList.remove("open"));
+      els.apiModal.addEventListener("click", (e) => {
+        if (e.target === els.apiModal) els.apiModal.classList.remove("open");
+      });
+
+      els.btnToggleSim.addEventListener("click", () => {
+        const open = els.simDrawer.classList.toggle("open");
+        els.btnToggleSim.classList.toggle("active", open);
+      });
+      els.btnCloseSim.addEventListener("click", () => {
+        els.simDrawer.classList.remove("open");
+        els.btnToggleSim.classList.remove("active");
+      });
+
       els.btnTestApi.addEventListener("click", testConnection);
+      els.idFilter.addEventListener("input", renderDiscoveredList);
       els.btnSaveApi.addEventListener("click", () => {
         readModalIntoConfig();
         saveConfig();
@@ -1725,13 +1806,7 @@
       });
 
       [els.ctrlNetKw, els.ctrlTTop, els.ctrlTMid, els.ctrlTLow, els.ctrlOut, els.ctrlDhwIn, els.ctrlDhwOut].forEach((inp) => {
-        inp.addEventListener("input", () => {
-          if (config.mode !== "simulate") {
-            config.mode = "simulate";
-            saveConfig();
-          }
-          applySimulateInputs();
-        });
+        inp.addEventListener("input", applySimulateInputs);
       });
 
       // Boot
