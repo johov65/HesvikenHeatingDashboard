@@ -390,7 +390,7 @@
       accent-color: #f97316;
     }
 
-    /* API SETTINGS MODAL — NON-COLLAPSING BLOCK LAYOUT */
+    /* API SETTINGS MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -511,7 +511,7 @@
       border-color: #38bdf8;
     }
 
-    /* DISCOVERED DEVICES LIST — IMPOSSIBLE TO COLLAPSE */
+    /* DISCOVERED DEVICES LIST */
     .discovered-section {
       display: block;
       margin-top: 14px;
@@ -536,8 +536,8 @@
       display: block;
       flex-shrink: 0 !important;
       height: 260px;
-      min-height: 220px;
-      max-height: 450px;
+      min-height: 240px;
+      max-height: 360px;
       overflow-y: auto;
       resize: vertical;
       margin-top: 10px;
@@ -823,17 +823,17 @@
           <g class="comp-node" data-tt="tank">
             <rect x="440" y="54" width="176" height="278" rx="28" fill="url(#tankGrad)" stroke="#64748b" stroke-width="2.2" />
 
-            <!-- Internal DHW Preheat Coil -->
-            <path d="M 616 106 L 560 106 C 544 106 544 122 560 122 C 576 122 576 138 560 138 C 544 138 544 156 560 156 L 616 156"
-                  fill="none" stroke="#fef3c7" stroke-width="3.2" stroke-linecap="round" clip-path="url(#tankClip)" opacity="0.85" />
+            <!-- Internal DHW Preheat Coil (compact along right inner wall so left labels never overlap) -->
+            <path d="M 616 106 L 590 106 C 577 106 577 122 590 122 C 602 122 602 139 590 139 C 577 139 577 156 590 156 L 616 156"
+                  fill="none" stroke="#fef3c7" stroke-width="3" stroke-linecap="round" clip-path="url(#tankClip)" opacity="0.88" />
 
-            <!-- Top Probe -->
-            <circle id="dot-t-top-svg" cx="458" cy="86" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
-            <text id="svg-t-top" x="468" y="90" fill="#ffffff" font-size="11" font-weight="800">Top: 82 °C</text>
+            <!-- Top Probe (left aligned, generous clearance) -->
+            <circle id="dot-t-top-svg" cx="456" cy="86" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+            <text id="svg-t-top" x="466" y="90" text-anchor="start" fill="#ffffff" font-size="10.5" font-weight="800">Top: 82 °C</text>
 
-            <!-- Mid Probe -->
-            <circle id="dot-t-mid-svg" cx="458" cy="148" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
-            <text id="svg-t-mid" x="468" y="152" fill="#ffffff" font-size="11" font-weight="800">Mid (2/3): 74 °C</text>
+            <!-- Mid Probe (left aligned, shifted down slightly for clear separation from coil) -->
+            <circle id="dot-t-mid-svg" cx="456" cy="148" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+            <text id="svg-t-mid" x="466" y="152" text-anchor="start" fill="#ffffff" font-size="10.5" font-weight="800">Mid (2/3): 74 °C</text>
 
             <!-- Center Energy Box -->
             <rect x="470" y="182" width="116" height="58" rx="10" fill="rgba(7, 13, 25, 0.78)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
@@ -841,9 +841,9 @@
             <text id="svg-tank-kwh" x="528" y="218" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">128.4 kWh</text>
             <text id="svg-tank-soc" x="528" y="233" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">SoC: 55%</text>
 
-            <!-- Low Probe -->
-            <circle id="dot-t-low-svg" cx="458" cy="296" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
-            <text id="svg-t-low" x="468" y="300" fill="#ffffff" font-size="11" font-weight="800">Low: 42 °C</text>
+            <!-- Low Probe (left aligned, generous clearance) -->
+            <circle id="dot-t-low-svg" cx="456" cy="296" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+            <text id="svg-t-low" x="466" y="300" text-anchor="start" fill="#ffffff" font-size="10.5" font-weight="800">Low: 42 °C</text>
 
             <text x="528" y="352" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">Regulus PS2F 4000 L</text>
             <text x="528" y="366" text-anchor="middle" fill="#94a3b8" font-size="9.5">3× DS18B20 (h = 0.90 / 0.67 / 0.15)</text>
@@ -1066,33 +1066,33 @@
       </div>
 
       <div class="cfg-section">
-        <div class="cfg-section-title">Tank &amp; Hydronic Mappings (deviceId:capabilityId or Logic Variable Name)</div>
+        <div class="cfg-section-title">Tank &amp; Hydronic Mappings (deviceId:capabilityId, bare capabilityId, or Logic Variable)</div>
         <div class="cfg-grid-3">
-          <div class="cfg-field"><label for="map-tankTop"><span class="sensor-dot" id="mdot-tankTop"></span>Tank Top (h=0.90)</label><input id="map-tankTop" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-tankMid"><span class="sensor-dot" id="mdot-tankMid"></span>Tank Mid (h=0.67)</label><input id="map-tankMid" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-tankLow"><span class="sensor-dot" id="mdot-tankLow"></span>Tank Low (h=0.15)</label><input id="map-tankLow" type="text" placeholder="deviceId:cap or Logic var" /></div>
+          <div class="cfg-field"><label for="map-tankTop"><span class="sensor-dot" id="mdot-tankTop"></span>Tank Top (h=0.90)</label><input id="map-tankTop" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-tankMid"><span class="sensor-dot" id="mdot-tankMid"></span>Tank Mid (h=0.67)</label><input id="map-tankMid" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-tankLow"><span class="sensor-dot" id="mdot-tankLow"></span>Tank Low (h=0.15)</label><input id="map-tankLow" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
           <div class="cfg-field"><label for="map-boilerNetKw"><span class="sensor-dot" id="mdot-boilerNetKw"></span>Boiler Net kW (optional)</label><input id="map-boilerNetKw" type="text" placeholder="Auto from ΔkWh if blank" /></div>
-          <div class="cfg-field"><label for="map-dhwIn"><span class="sensor-dot" id="mdot-dhwIn"></span>DHW Input (°C)</label><input id="map-dhwIn" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-dhwOut"><span class="sensor-dot" id="mdot-dhwOut"></span>DHW Output (°C)</label><input id="map-dhwOut" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-dhwTank"><span class="sensor-dot" id="mdot-dhwTank"></span>DHW Tank Temp (optional)</label><input id="map-dhwTank" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-floorSupply"><span class="sensor-dot" id="mdot-floorSupply"></span>Floor Supply (°C)</label><input id="map-floorSupply" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-floorReturn"><span class="sensor-dot" id="mdot-floorReturn"></span>Floor Return (°C)</label><input id="map-floorReturn" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-outdoor"><span class="sensor-dot" id="mdot-outdoor"></span>Outdoor Temp (°C)</label><input id="map-outdoor" type="text" placeholder="deviceId:cap or Logic var" /></div>
+          <div class="cfg-field"><label for="map-dhwIn"><span class="sensor-dot" id="mdot-dhwIn"></span>DHW Input (°C)</label><input id="map-dhwIn" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-dhwOut"><span class="sensor-dot" id="mdot-dhwOut"></span>DHW Output (°C)</label><input id="map-dhwOut" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-dhwTank"><span class="sensor-dot" id="mdot-dhwTank"></span>DHW Tank Temp (optional)</label><input id="map-dhwTank" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-floorSupply"><span class="sensor-dot" id="mdot-floorSupply"></span>Floor Supply (°C)</label><input id="map-floorSupply" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-floorReturn"><span class="sensor-dot" id="mdot-floorReturn"></span>Floor Return (°C)</label><input id="map-floorReturn" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-outdoor"><span class="sensor-dot" id="mdot-outdoor"></span>Outdoor Temp (°C)</label><input id="map-outdoor" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
         </div>
       </div>
 
       <div class="cfg-section">
         <div class="cfg-section-title">Indoor, Outbuildings &amp; eWind LTR-4 Ventilation</div>
         <div class="cfg-grid-4">
-          <div class="cfg-field"><label for="map-living"><span class="sensor-dot" id="mdot-living"></span>Living / Kitchen</label><input id="map-living" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-bath"><span class="sensor-dot" id="mdot-bath"></span>Bathroom</label><input id="map-bath" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-bed"><span class="sensor-dot" id="mdot-bed"></span>Bedroom</label><input id="map-bed" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-boilerRoom"><span class="sensor-dot" id="mdot-boilerRoom"></span>Boiler / Laundry</label><input id="map-boilerRoom" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-garage"><span class="sensor-dot" id="mdot-garage"></span>Garage</label><input id="map-garage" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-pantry"><span class="sensor-dot" id="mdot-pantry"></span>Pantry</label><input id="map-pantry" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-ewindSupply"><span class="sensor-dot" id="mdot-ewindSupply"></span>eWind Supply</label><input id="map-ewindSupply" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-ewindExtract"><span class="sensor-dot" id="mdot-ewindExtract"></span>eWind Extract</label><input id="map-ewindExtract" type="text" placeholder="deviceId:cap or Logic var" /></div>
-          <div class="cfg-field"><label for="map-ewindExhaust"><span class="sensor-dot" id="mdot-ewindExhaust"></span>eWind Exhaust</label><input id="map-ewindExhaust" type="text" placeholder="deviceId:cap or Logic var" /></div>
+          <div class="cfg-field"><label for="map-living"><span class="sensor-dot" id="mdot-living"></span>Living / Kitchen</label><input id="map-living" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-bath"><span class="sensor-dot" id="mdot-bath"></span>Bathroom</label><input id="map-bath" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-bed"><span class="sensor-dot" id="mdot-bed"></span>Bedroom</label><input id="map-bed" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-boilerRoom"><span class="sensor-dot" id="mdot-boilerRoom"></span>Boiler / Laundry</label><input id="map-boilerRoom" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-garage"><span class="sensor-dot" id="mdot-garage"></span>Garage</label><input id="map-garage" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-pantry"><span class="sensor-dot" id="mdot-pantry"></span>Pantry</label><input id="map-pantry" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-ewindSupply"><span class="sensor-dot" id="mdot-ewindSupply"></span>eWind Supply</label><input id="map-ewindSupply" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-ewindExtract"><span class="sensor-dot" id="mdot-ewindExtract"></span>eWind Extract</label><input id="map-ewindExtract" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
+          <div class="cfg-field"><label for="map-ewindExhaust"><span class="sensor-dot" id="mdot-ewindExhaust"></span>eWind Exhaust</label><input id="map-ewindExhaust" type="text" placeholder="deviceId:cap, cap, or Logic var" /></div>
         </div>
       </div>
 
@@ -1310,6 +1310,52 @@
         return { kwh, soc };
       }
 
+      /**
+       * Resolves a sensor mapping reference against Homey devices and Logic variables.
+       * Supports:
+       *   1) Exact "deviceId:capabilityId"
+       *   2) Exact Logic variable name
+       *   3) Bare capability ID (e.g. "measure_temperature.102") when uniquely matched across devices
+       */
+      function resolveSensorRef(ref, devMap, varByName) {
+        if (ref.includes(":")) {
+          const [devId, capId] = ref.split(":");
+          const dev = devMap[devId];
+          const cap = dev && dev.capabilitiesObj ? dev.capabilitiesObj[capId] : null;
+          if (cap && typeof cap.value === "number") {
+            return { kind: "cap", cap };
+          }
+          return null;
+        }
+
+        // Exact Logic variable name
+        if (Object.prototype.hasOwnProperty.call(varByName, ref)) {
+          const v = varByName[ref];
+          if (v && typeof v.value === "number") {
+            return { kind: "var", value: v.value };
+          }
+          return null;
+        }
+
+        // Bare capability ID lookup (unique match across all devices)
+        const matches = [];
+        Object.values(devMap).forEach((dev) => {
+          const caps = dev && dev.capabilitiesObj ? dev.capabilitiesObj : {};
+          if (Object.prototype.hasOwnProperty.call(caps, ref)) {
+            const cap = caps[ref];
+            if (cap && typeof cap.value === "number") {
+              matches.push(cap);
+            }
+          }
+        });
+
+        if (matches.length === 1) {
+          return { kind: "cap", cap: matches[0] };
+        }
+
+        return null;
+      }
+
       function render() {
         els.kpiKwhMax.textContent = `/ ${MAX_KWH.toFixed(1)} kWh`;
 
@@ -1519,27 +1565,21 @@
               return;
             }
             mappedCount++;
-            if (ref.includes(":")) {
-              const [devId, capId] = ref.split(":");
-              const dev = devMap[devId];
-              const cap = dev && dev.capabilitiesObj ? dev.capabilitiesObj[capId] : null;
-              if (!cap || typeof cap.value !== "number") {
-                sensorMeta[k] = { status: "error", value: null, ts: null };
-                errCount++;
-                return;
-              }
+            const resolved = resolveSensorRef(ref, devMap, varByName);
+            if (!resolved) {
+              sensorMeta[k] = { status: "error", value: null, ts: null };
+              errCount++;
+              return;
+            }
+
+            if (resolved.kind === "cap") {
+              const cap = resolved.cap;
               const lastUpd = cap.lastUpdated ? new Date(cap.lastUpdated).getTime() : now;
               const isStale = (now - lastUpd) > (config.staleSec * 1000);
               sensorMeta[k] = { status: isStale ? "stale" : "ok", value: cap.value, ts: lastUpd };
               if (isStale) errCount++; else okCount++;
             } else {
-              const v = varByName[ref];
-              if (!v || typeof v.value !== "number") {
-                sensorMeta[k] = { status: "error", value: null, ts: null };
-                errCount++;
-                return;
-              }
-              sensorMeta[k] = { status: "ok", value: v.value, ts: now };
+              sensorMeta[k] = { status: "ok", value: resolved.value, ts: now };
               okCount++;
             }
           });
